@@ -1342,3 +1342,16 @@ body[data-lamp="off"] #lamp-glow {
     transition: none;
   }
 }
+
+
+/* Pippin stepped pixel animation layer */
+#pippin-particles {
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pippin-particles {
+    display: none;
+  }
+}

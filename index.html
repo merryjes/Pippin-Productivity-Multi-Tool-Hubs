@@ -6,7 +6,26 @@
 <title>Pippin — Cozy Study Life</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
-:root { --ink:#4a3228; --text:#4a3228; --surface:#fff8ee; --edge:#4a3228; --strip:#f5e8da; --pick:#f7b6c8; --butter:#ffe58f; --veil:rgba(20,14,30,.32); --shadow:#4a3228; }
+:root {
+  --ink:#4a3228;
+  --text:#4a3228;
+  --surface:#fff8ee;
+  --edge:#4a3228;
+  --strip:#f5e8da;
+  --pick:#f7b6c8;
+  --butter:#ffe58f;
+  --veil:rgba(20,14,30,.32);
+  --shadow:#4a3228;
+
+  /* Shared Pippin pixel design tokens */
+  --pixel-outline:3px;
+  --pixel-shadow:4px 4px 0 var(--shadow);
+  --pixel-grid:320px 180px;
+  --tap-target:44px;
+  --motion-fast:220ms;
+  --font-display:Press Start 2P,monospace;
+  --font-body:VT323,Silkscreen,monospace;
+}
 body[data-time="night"] { --text:#fff8ee; --surface:#2e2440; --edge:#cbb8f0; --strip:#40335a; --pick:#7d4f7e; --butter:#7a6230; --shadow:#150f22; }
 * { box-sizing:border-box; border-radius:0; }
 [hidden] { display:none !important; }
@@ -16,8 +35,8 @@ canvas,img { image-rendering:pixelated; image-rendering:crisp-edges; image-rende
 h2,h3,.pill,.dock,.toast { font-family:'Press Start 2P',monospace; }
 h2 { font-size:14px; line-height:1.6; margin:0; } h3 { font-size:11px; line-height:1.8; margin:8px 0; }
 button,input,textarea,select,summary { font:inherit; color:var(--text); }
-button,select { min-height:44px; cursor:pointer; }
-button { min-width:44px; padding:6px 12px; background:var(--surface); border:3px solid var(--edge); box-shadow:4px 4px 0 var(--shadow); }
+button,select { min-height:var(--tap-target); cursor:pointer; }
+button { min-width:var(--tap-target); padding:6px 12px; background:var(--surface); border:3px solid var(--edge); box-shadow:4px 4px 0 var(--shadow); }
 button:hover { background:var(--strip); }
 button:active { translate:2px 2px; box-shadow:2px 2px 0 var(--shadow); }
 button:disabled { opacity:.45; cursor:default; }

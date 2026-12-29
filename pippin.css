@@ -1355,3 +1355,45 @@ body[data-lamp="off"] #lamp-glow {
     display: none;
   }
 }
+
+
+/* Pippin room navigation frame */
+.pippin-back-room {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 12px 0 18px;
+  padding: 10px 16px;
+  border: 2px solid var(--border, #4a3228);
+  border-radius: 0;
+  background: var(--surface, #fff0d9);
+  color: var(--ink, #4a3228);
+  box-shadow: 3px 3px 0 var(--ink, #4a3228);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: transform 120ms steps(2), box-shadow 120ms steps(2);
+}
+
+.pippin-back-room:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink, #4a3228);
+}
+
+.pippin-back-room:focus-visible {
+  outline: 3px solid var(--accent, #b98bc9);
+  outline-offset: 4px;
+}
+
+#stage[hidden],
+#panels[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .pippin-back-room {
+    width: 100%;
+    margin-top: 8px;
+  }
+}

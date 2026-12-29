@@ -12,8 +12,22 @@
     cheek: "#e9a0a0",
     eye: "#4a3228",
     nose: "#d98591",
-    highlight: "#ffffff"
+    highlight: "#ffffff",
+    accent: "#d88eaa"
   };
+
+  const poses = [
+    "idle",
+    "waving",
+    "happy",
+    "studying",
+    "excited",
+    "sleeping"
+  ];
+
+  let currentPose = "idle";
+  let frame = 0;
+  let animation = null;
 
   function renderBunny() {
     const canvas = document.getElementById("room-bunny-image");
@@ -28,22 +42,31 @@
 
     const px = (x, y, w, h, color) => {
       ctx.fillStyle = color;
-      ctx.fillRect(x, y, w, h);
+      ctx.fillRect(Math.round(x), Math.round(y), w, h);
     };
 
     ctx.clearRect(0, 0, W, H);
 
-    // Soft pixel shadow
-    px(43, 139, 74, 7, "rgba(74,50,40,.18)");
-    px(52, 136, 56, 4, "rgba(74,50,40,.12)");
+    const sleeping = currentPose === "sleeping";
+    const excited = currentPose === "excited";
+    const waving = currentPose === "waving";
+    const studying = currentPose === "studying";
+    const happy = currentPose === "happy";
+
+    const hop = excited ? (frame % 2 ? -7 : 0) : 0;
+    const breathing = currentPose === "idle" ? (frame % 2 ? -1 : 0) : 0;
+
+    ctx.save();
+    ctx.translate(0, hop + breathing);
+
+    // Ground shadow
+    px(43, 139 - hop, 74, 7, "rgba(74,50,40,.18)");
 
     // Ears
     px(48, 15, 23, 51, C.outline);
     px(89, 15, 23, 51, C.outline);
-
     px(52, 19, 15, 43, C.fur);
     px(93, 19, 15, 43, C.fur);
-
     px(56, 26, 7, 29, C.innerEar);
     px(97, 26, 7, 29, C.innerEar);
 
@@ -71,45 +94,148 @@
     px(97, 99, 16, 7, C.cheek);
 
     // Eyes
-    px(58, 83, 8, 11, C.eye);
-    px(94, 83, 8, 11, C.eye);
-    px(60, 84, 3, 3, C.highlight);
-    px(96, 84, 3, 3, C.highlight);
+    if (sleeping) {
+      px(56, 88, 12, 3, C.outline);
+      px(92, 88, 12, 3, C.outline);
+    } else if (happy) {
+      px(56, 87, 12, 4, C.outline);
+      px(92, 87, 12, 4, C.outline);
+      px(56, 84, 4, 3, C.outline);
+      px(100, 84, 4, 3, C.outline);
+    } else {
+      px(58, 83, 8, 11, C.eye);
+      px(94, 83, 8, 11, C.eye);
+      px(60, 84, 3, 3, C.highlight);
+      px(96, 84, 3, 3, C.highlight);
+    }
 
-    // Nose and mouth
+    // Nose
     px(76, 96, 8, 6, C.nose);
-    px(79, 101, 3, 7, C.outline);
-    px(71, 108, 8, 3, C.outline);
-    px(82, 108, 8, 3, C.outline);
 
-    // Small paws
+    // Mouth
+    if (happy || excited) {
+      px(75, 104, 10, 3, C.outline);
+      px(77, 107, 6, 5, C.outline);
+      px(79, 108, 3, 2, "#e9a0a0");
+    } else if (sleeping) {
+      px(78, 105, 5, 3, C.outline);
+    } else {
+      px(79, 101, 3, 7, C.outline);
+      px(71, 108, 8, 3, C.outline);
+      px(82, 108, 8, 3, C.outline);
+    }
+
+    // Paws
     px(28, 104, 14, 22, C.outline);
     px(31, 108, 8, 14, C.fur);
     px(118, 104, 14, 22, C.outline);
     px(121, 108, 8, 14, C.fur);
 
-    // Tiny bow
-    px(104, 57, 10, 10, "#d88eaa");
-    px(114, 54, 12, 13, "#d88eaa");
+    // Waving paw
+    if (waving) {
+      px(116, 81, 19, 24, C.outline);
+      px(120, 85, 11, 16, C.fur);
+      px(125, 76, 5, 9, C.fur);
+    }
+
+    // Studying book
+    if (studying) {
+      px(52, 116, 56, 22, C.outline);
+      px(56, 120, 23, 14, "#d9a16f");
+      px(81, 120, 23, 14, "#f1c98f");
+      px(79, 119, 3, 16, C.outline);
+      px(60, 124, 13, 2, "#fff0d9");
+      px(86, 124, 13, 2, "#fff0d9");
+    }
+
+    // Signature bow
+    px(104, 57, 10, 10, C.accent);
+    px(114, 54, 12, 13, C.accent);
     px(114, 64, 12, 10, "#c77998");
     px(110, 61, 7, 6, "#f5c4d2");
+
+    ctx.restore();
+
+    // Floating sleep symbols
+    if (sleeping) {
+      const lift = frame % 3;
+      px(112, 38 - lift, 12, 3, "#8c7da9");
+      px(119, 38 - lift, 3, 8, "#8c7da9");
+      px(112, 46 - lift, 12, 3, "#8c7da9");
+
+      px(128, 25 - lift, 9, 3, "#8c7da9");
+      px(134, 25 - lift, 3, 6, "#8c7da9");
+      px(128, 31 - lift, 9, 3, "#8c7da9");
+    }
+
+    // Excited sparkles
+    if (excited) {
+      const sparkle = frame % 2 ? "#f4cf79" : "#fff0d9";
+      px(22, 51, 5, 5, sparkle);
+      px(18, 53, 13, 2, sparkle);
+      px(24, 47, 2, 13, sparkle);
+      px(132, 60, 5, 5, sparkle);
+      px(128, 62, 13, 2, sparkle);
+      px(134, 56, 2, 13, sparkle);
+    }
+
+    // Happy hearts
+    if (happy) {
+      const heart = frame % 2 ? "#e99ba9" : "#d98591";
+      px(20, 59, 5, 5, heart);
+      px(27, 59, 5, 5, heart);
+      px(23, 64, 6, 5, heart);
+      px(126, 59, 5, 5, heart);
+      px(133, 59, 5, 5, heart);
+      px(129, 64, 6, 5, heart);
+    }
+  }
+
+  function setPose(pose) {
+    if (!poses.includes(pose)) return false;
+
+    currentPose = pose;
+    frame = 0;
+    renderBunny();
+    return true;
+  }
+
+  function startAnimation() {
+    if (animation) clearInterval(animation);
+
+    animation = setInterval(() => {
+      frame++;
+      renderBunny();
+    }, 280);
   }
 
   function refresh() {
     renderBunny();
   }
 
+  function destroy() {
+    if (animation) clearInterval(animation);
+    animation = null;
+  }
+
+  window.PippinBunny = {
+    render: renderBunny,
+    refresh,
+    setPose,
+    getPose: () => currentPose,
+    getPoses: () => [...poses],
+    destroy
+  };
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", refresh, { once: true });
+    document.addEventListener("DOMContentLoaded", () => {
+      refresh();
+      startAnimation();
+    }, { once: true });
   } else {
     refresh();
+    startAnimation();
   }
 
   window.addEventListener("resize", refresh);
-
-  // Expose a small renderer API for the upcoming pose system.
-  window.PippinBunny = {
-    render: renderBunny,
-    refresh
-  };
 })();

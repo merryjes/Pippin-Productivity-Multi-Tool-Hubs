@@ -1289,3 +1289,35 @@ img.broken { visibility:hidden; }
     transition: none;
   }
 }
+
+
+/* Pippin persistent day and night room themes */
+body,
+#stage,
+#room-background {
+  transition:
+    background-color 260ms ease,
+    color 260ms ease,
+    filter 260ms ease;
+}
+
+body[data-theme="day"] {
+  color-scheme: light;
+}
+
+body[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #29243d;
+  --paper: #39314f;
+  --ink: #eee3f5;
+  --text: #e2d8ed;
+  --border: #665879;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  #stage,
+  #room-background {
+    transition: none;
+  }
+}

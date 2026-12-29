@@ -1321,3 +1321,24 @@ body[data-theme="night"] {
     transition: none;
   }
 }
+
+
+/* Dynamic pixel room lighting */
+#lamp-glow {
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+body[data-theme="night"] #stage {
+  background-color: #29243d;
+}
+
+body[data-lamp="off"] #lamp-glow {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lamp-glow {
+    transition: none;
+  }
+}

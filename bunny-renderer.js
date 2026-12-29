@@ -29,6 +29,40 @@
   let frame = 0;
   let animation = null;
 
+
+  let equippedAccessory = "bow";
+
+  function drawAccessory(px) {
+    if (equippedAccessory === "bow") {
+      px(104,57,10,10,C.accent);
+      px(114,54,12,13,C.accent);
+      px(114,64,12,10,"#c77998");
+      px(110,61,7,6,"#f5c4d2");
+    } else if (equippedAccessory === "glasses") {
+      px(51,79,25,20,C.outline);
+      px(84,79,25,20,C.outline);
+      px(55,83,17,12,"#b9d6dc");
+      px(88,83,17,12,"#b9d6dc");
+      px(76,86,8,4,C.outline);
+    } else if (equippedAccessory === "flower-crown") {
+      px(43,49,74,6,"#739a76");
+      for (const [x,y,color] of [
+        [48,43,"#e99ba9"],[62,39,"#f4cf79"],
+        [77,42,"#b7a5d5"],[92,39,"#e99ba9"],
+        [106,44,"#f4cf79"]
+      ]) {
+        px(x,y,9,9,color);
+        px(x+3,y+3,3,3,"#fff0d9");
+      }
+    } else if (equippedAccessory === "hat") {
+      px(44,42,72,12,C.outline);
+      px(51,25,58,20,C.outline);
+      px(55,29,50,13,"#a78bc5");
+      px(44,42,72,6,"#c5a7dc");
+      px(76,29,12,7,"#f4cf79");
+    }
+  }
+
   function renderBunny() {
     const canvas = document.getElementById("room-bunny-image");
     if (!canvas) return;
@@ -148,11 +182,7 @@
       px(86, 124, 13, 2, "#fff0d9");
     }
 
-    // Signature bow
-    px(104, 57, 10, 10, C.accent);
-    px(114, 54, 12, 13, C.accent);
-    px(114, 64, 12, 10, "#c77998");
-    px(110, 61, 7, 6, "#f5c4d2");
+    drawAccessory(px);
 
     ctx.restore();
 
@@ -223,6 +253,15 @@
     refresh,
     setPose,
     getPose: () => currentPose,
+    setAccessory: (name) => {
+      const allowed = ["bow", "glasses", "flower-crown", "hat", "none"];
+      if (!allowed.includes(name)) return false;
+      equippedAccessory = name === "none" ? null : name;
+      renderBunny();
+      return true;
+    },
+    getAccessory: () => equippedAccessory || "none",
+
     getPoses: () => [...poses],
     destroy
   };

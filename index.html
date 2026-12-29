@@ -1,312 +1,3378 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pippin Cozy Study Desktop</title>
-    <link rel="icon" type="image/png" href="assets/pippindawg.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="pippin.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pippin — Cozy Study Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#4a3228; --text:#4a3228; --surface:#fff8ee; --edge:#4a3228; --strip:#f5e8da; --pick:#f7b6c8; --butter:#ffe58f; --veil:rgba(20,14,30,.32); --shadow:#4a3228; }
+body[data-time="night"] { --text:#fff8ee; --surface:#2e2440; --edge:#cbb8f0; --strip:#40335a; --pick:#7d4f7e; --butter:#7a6230; --shadow:#150f22; }
+* { box-sizing:border-box; border-radius:0; }
+[hidden] { display:none !important; }
+html,body { margin:0; height:100%; overflow:hidden; }
+body { font:21px/1.35 'VT323','Silkscreen',monospace; color:var(--text); background:var(--surface); }
+canvas,img { image-rendering:pixelated; image-rendering:crisp-edges; image-rendering:pixelated; }
+h2,h3,.pill,.dock,.toast { font-family:'Press Start 2P',monospace; }
+h2 { font-size:14px; line-height:1.6; margin:0; } h3 { font-size:11px; line-height:1.8; margin:8px 0; }
+button,input,textarea,select,summary { font:inherit; color:var(--text); }
+button,select { min-height:44px; cursor:pointer; }
+button { min-width:44px; padding:6px 12px; background:var(--surface); border:3px solid var(--edge); box-shadow:4px 4px 0 var(--shadow); }
+button:hover { background:var(--strip); }
+button:active { translate:2px 2px; box-shadow:2px 2px 0 var(--shadow); }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:3px dashed #e8839f; outline-offset:3px; }
+input,textarea,select { width:100%; min-height:44px; padding:8px 10px; background:var(--surface); border:3px solid var(--edge); }
+input[type=checkbox] { width:26px; min-height:26px; }
+.ico { width:24px; height:24px; vertical-align:middle; }
+
+/* Room */
+#stage { position:fixed; left:0; top:0; overflow:hidden; }
+#room-background { position:absolute; inset:0; width:100%; height:100%; }
+.prop,.bunny-wrap { position:absolute; margin:0; padding:0; min-width:0; min-height:0; border:0; background:none; box-shadow:none; }
+.prop:hover,.bunny-wrap:hover { background:none; }
+.prop:active,.bunny-wrap:active { box-shadow:none; }
+.prop canvas,.bunny-wrap canvas { display:block; width:100%; height:100%; pointer-events:none; }
+button.prop::before { content:""; position:absolute; left:50%; top:50%; width:max(100%,44px); height:max(100%,44px); translate:-50% -50%; }
+.rug { z-index:1; } .window,.clock,.posterA,.posterB { z-index:2; } .bookshelf,.wardrobe,.desk { z-index:3; } .bed { z-index:4; }
+.lamp,.laptop,.notebook,.books { z-index:5; } .chair,.plant { z-index:6; } .bunny-wrap { z-index:10; }
+button.prop:hover,button.prop:focus-visible { translate:0 -4px; z-index:8; }
+button.prop:hover canvas,button.prop:focus-visible canvas,.bunny-wrap:hover canvas,.bunny-wrap:focus-visible canvas {
+  filter:drop-shadow(3px 0 0 #ffd54a) drop-shadow(-3px 0 0 #ffd54a) drop-shadow(0 -3px 0 #ffd54a) drop-shadow(0 3px 0 #ffd54a); }
+[data-tip]::after { content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 6px); translate:-50% 0; white-space:nowrap; padding:2px 8px; font-size:18px; background:var(--surface); border:3px solid var(--edge); box-shadow:4px 4px 0 var(--shadow); opacity:0; pointer-events:none; z-index:40; }
+[data-tip]:hover::after,[data-tip]:focus-visible::after { opacity:1; }
+.bunny-speech { position:absolute; left:50%; bottom:100%; translate:-50% 0; width:max-content; max-width:240px; padding:3px 10px; background:var(--surface); border:3px solid var(--edge); box-shadow:4px 4px 0 var(--shadow); pointer-events:none; animation:bob 1s steps(2) infinite; }
+.bunny-speech.quiet { visibility:hidden; }
+.bunny-wrap:hover::after,.bunny-wrap:focus-visible::after { bottom:auto; top:100%; }
+.bunny-wrap.hop { animation:hop .5s steps(6); }
+#lamp-glow { position:absolute; z-index:7; pointer-events:none; opacity:0; }
+body.lamp-on #lamp-glow { opacity:.55; }
+
+/* HUD */
+.hud { position:fixed; top:max(10px,env(safe-area-inset-top)); left:10px; right:12px; z-index:60; display:flex; justify-content:space-between; gap:6px; pointer-events:none; }
+.hud-right { display:flex; gap:8px; }
+.pill { pointer-events:auto; font-size:10px; white-space:nowrap; padding:6px 10px; }
+#mini-dock { position:fixed; right:14px; bottom:104px; z-index:55; }
+
+/* One framed card per view */
+#panels { position:fixed; inset:68px 0 96px; z-index:50; display:flex; justify-content:center; align-items:center; padding:0 16px; pointer-events:none; }
+body:not([data-screen="home"]) #panels { inset:0; padding:68px 16px 96px; background:var(--veil); pointer-events:auto; }
+#view-home { display:none; }
+.view:not(#view-home) { width:min(760px,100%); max-height:100%; overflow:auto; padding:22px; background:var(--surface); border:3px solid var(--edge); box-shadow:4px 4px 0 var(--shadow); overscroll-behavior:contain; }
+.view-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.handle { display:none; }
+.bar,.row { display:flex; gap:12px; align-items:center; margin:12px 0; }
+.row { justify-content:center; flex-wrap:wrap; }
+.between { justify-content:space-between; }
+.center { text-align:center; margin:4px 0; }
+.caption { font-size:19px; margin:6px 0; }
+.divider { border-top:3px dotted var(--edge); padding-top:10px; margin-top:16px; }
+.primary,[data-mode].active { background:var(--pick); }
+.three { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+.note-card,.lesson-card,.course-card,.calendar-event,.journal-entry { padding:10px; margin:8px 0; background:var(--strip); overflow-wrap:anywhere; }
+.note-card p,.flashcard-answer,.journal-entry p { white-space:pre-wrap; margin:4px 0; }
+.note-card-header,.calendar-event { display:flex; justify-content:space-between; gap:10px; }
+.note-card-actions,.lesson-actions,.course-actions,.event-actions,.flashcard-navigation { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+.empty-state { text-align:center; padding:14px 0; } .empty-state-icon,.achievement-icon { display:none; }
+#timer { font-family:'Press Start 2P',monospace; font-size:clamp(30px,8vw,52px); text-align:center; margin:8px auto; padding:20px 10px 30px; max-width:360px; border:3px solid var(--edge); position:relative;
+  background:linear-gradient(90deg,#e8839f var(--progress,0%),var(--strip) 0) bottom/100% 12px no-repeat; }
+#timer-bunny { display:block; width:96px; height:104px; margin:0 auto; }
+.weekdays,#calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; text-align:center; }
+.calendar-day { min-width:0; min-height:46px; padding:2px; font-size:24px; font-weight:700; border:2px solid var(--edge); box-shadow:none; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.calendar-day:active { box-shadow:none; }
+.calendar-day.empty { border:0; }
+.calendar-day.today { background:var(--butter); border-width:4px; }
+.calendar-day.selected { background:var(--pick); }
+.calendar-day small { width:8px; height:8px; font-size:0; background:#e0527e; border:1px solid var(--edge); }
+.track { height:18px; border:3px solid var(--edge); } .track div { height:100%; width:0; background:repeating-linear-gradient(90deg,#e8839f 0 9px,transparent 9px 12px); }
+#achievements-grid,#inventory-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; text-align:center; }
+.achievement-card { padding:8px; background:var(--strip); } .achievement-card.locked { opacity:.55; } .achievement-card.unlocked { background:var(--butter); }
+#inventory-grid button { display:grid; justify-items:center; gap:4px; padding:10px; }
+#inventory-grid img { width:96px; height:104px; }
+#inventory-grid button[aria-pressed="true"] { background:var(--pick); }
+.setting { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:0; padding:12px 0; border-bottom:3px dotted var(--edge); } .setting select { width:190px; }
+.flashcard,.quiz-result,.quiz-feedback { text-align:center; }
+.flashcard-answer { min-height:110px; display:grid; place-items:center; margin:10px 0; padding:12px; background:var(--strip); border:3px solid var(--edge); }
+.flashcard-navigation { justify-content:center; }
+.quiz-feedback { padding:10px; border:3px solid var(--edge); } .quiz-feedback.correct { background:#a9d18e; color:#4a3228; } .quiz-feedback.incorrect { background:#f7b6c8; color:#4a3228; }
+#quiz-answer-form { display:flex; gap:10px; }
+
+/* Dock */
+.dock { position:fixed; left:50%; bottom:max(10px,env(safe-area-inset-bottom)); translate:-50% 0; z-index:60; display:flex; gap:4px; padding:6px; max-width:calc(100vw - 16px); overflow-x:auto; background:var(--surface); border:3px solid var(--edge); box-shadow:4px 4px 0 var(--shadow); scrollbar-width:none; }
+.dock button { flex:none; min-width:70px; min-height:58px; display:grid; justify-items:center; align-content:center; gap:5px; padding:4px; font-size:7px; border:3px solid transparent; box-shadow:none; background:none; }
+.dock button:active { box-shadow:none; }
+.dock .ico { width:30px; height:30px; }
+.dock button.active { background:var(--pick); border-color:var(--edge); animation:hop .24s steps(3); }
+
+/* Pop-ups */
+.modal { position:fixed; inset:0; z-index:100; display:none; place-items:center; padding:16px; background:var(--veil); }
+.modal.active { display:grid; }
+.modal-card { position:relative; width:min(480px,100%); max-height:88vh; overflow:auto; padding:20px; background:var(--surface); border:3px solid var(--edge); box-shadow:4px 4px 0 var(--shadow); }
+.modal-close { position:absolute; top:10px; right:10px; }
+#toast-container { position:fixed; top:70px; left:50%; translate:-50% 0; z-index:200; display:grid; gap:8px; width:min(380px,90vw); pointer-events:none; }
+.toast { padding:7px 10px; font-size:9px; line-height:1.8; text-align:center; background:var(--surface); border:3px solid var(--edge); box-shadow:4px 4px 0 var(--shadow); visibility:hidden; } .toast.show { visibility:visible; }
+.particle { position:fixed; z-index:300; pointer-events:none; color:#e8839f; animation:float .55s steps(5) forwards; }
+
+/* Stepped motion */
+.from-right { animation:fromRight .22s steps(5); } .from-left { animation:fromLeft .22s steps(5); }
+.drop { animation:drop .24s steps(5); } .wipe { animation:wipe .24s steps(6); }
+@keyframes fromRight { from { transform:translateX(36px); opacity:.3; } }
+@keyframes fromLeft { from { transform:translateX(-36px); opacity:.3; } }
+@keyframes drop { from { transform:translateY(-30px); opacity:.3; } }
+@keyframes wipe { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 -8px -8px 0); } }
+@keyframes hop { 50% { transform:translateY(-12px); } }
+@keyframes bob { 50% { transform:translateY(-3px); } }
+@keyframes float { to { transform:translateY(-44px); opacity:0; } }
+
+@media (max-width:767px) {
+  .dock { bottom:0; width:100%; max-width:100%; border-width:3px 0 0; box-shadow:none; padding-bottom:max(6px,env(safe-area-inset-bottom)); }
+  .dock button { min-width:58px; min-height:54px; }
+  body:not([data-screen="home"]) #panels { padding:64px 0 74px; align-items:flex-end; }
+  .view:not(#view-home) { width:100%; padding:6px 14px 20px; border-width:3px 0 0; box-shadow:none; }
+  .handle { display:block; width:100%; min-height:22px; border:0; box-shadow:none; background:none; touch-action:none; padding:0; }
+  .handle::after { content:""; display:block; width:48px; height:6px; margin:auto; background:var(--edge); }
+  .brand { font-size:0; } .hud .pill { font-size:8px; padding:4px 7px; }
+  #mini-dock { bottom:auto; top:66px; }
+}
+body:not([data-screen="home"]) #mini-dock { display:none; }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; } }
+</style>
 </head>
-<body class="pippin-base-body">
+<body data-screen="home">
+<div id="stage">
+<canvas id="room-background"></canvas>
+<div class="prop rug" data-item="rug"><canvas data-sprite="rug"></canvas></div>
+<button type="button" class="prop window" data-item="window" data-tip="Window • Day / Night" aria-label="Window • Day / Night" data-poke="window"><canvas></canvas></button>
+<button type="button" class="prop clock" data-item="clock" data-tip="Clock • Start Timer" aria-label="Clock • Start Timer" data-view="timer"><canvas data-sprite="clock"></canvas></button>
+<div class="prop posterA" data-item="posterA"><canvas data-sprite="posterA"></canvas></div>
+<div class="prop posterB" data-item="posterB"><canvas data-sprite="posterB"></canvas></div>
+<div class="prop bed" data-item="bed"><canvas data-sprite="bed"></canvas></div>
+<button type="button" class="prop bookshelf" data-item="bookshelf" data-tip="Bookshelf • Flashcards" aria-label="Bookshelf • Flashcards" data-view="flashcards"><canvas data-sprite="bookshelf"></canvas></button>
+<button type="button" class="prop wardrobe" data-item="wardrobe" data-tip="Wardrobe • Dress Pippin" aria-label="Wardrobe • Dress Pippin" data-view="inventory"><canvas data-sprite="wardrobe"></canvas></button>
+<button type="button" class="prop desk" data-item="desk" data-tip="Desk • Open Courses" aria-label="Desk • Open Courses" data-view="study"><canvas data-sprite="desk"></canvas></button>
+<div class="prop chair" data-item="chair"><canvas data-sprite="chair"></canvas></div>
+<div class="prop plant" data-item="plant"><canvas data-sprite="plant"></canvas></div>
+<button type="button" class="prop lamp" data-item="lamp" data-tip="Lamp • Glow" aria-label="Lamp • Glow" data-poke="lamp"><canvas data-sprite="lamp"></canvas></button>
+<button type="button" class="prop laptop" data-item="laptop" data-tip="Laptop • Open Notes" aria-label="Laptop • Open Notes" data-view="notes"><canvas data-sprite="laptop"></canvas></button>
+<button type="button" class="prop notebook" data-item="notebook" data-tip="Notebook • Notes" aria-label="Notebook • Notes" data-view="notes"><canvas data-sprite="notebook"></canvas></button>
+<button type="button" class="prop books" data-item="books" data-tip="Books • Quiz" aria-label="Books • Quiz" data-view="quiz"><canvas data-sprite="books"></canvas></button>
+<canvas id="lamp-glow" aria-hidden="true"></canvas>
+<button type="button" id="room-bunny-btn" class="bunny-wrap" data-tip="Pippin • Pet me" aria-label="Pet Pippin">
+<span id="bunny-speech" class="bunny-speech">Hi there!</span><canvas id="room-bunny-image"></canvas></button>
+</div>
 
-<!-- 1. SPLASH -->
-    <div id="welcome-screen">
-        <div class="welcome-content">
-            <h1 class="welcome-title">Time to Focus & Create</h1>
-            <p class="welcome-subtitle">Your Cozy Matcha & Chocolate Sanctuary</p>
-        </div>
-    </div>
+<header class="hud">
+  <button type="button" class="pill brand" data-view="home"><img class="ico" data-icon="home" alt=""> Pippin</button>
+  <div class="hud-right">
+    <button type="button" class="pill" id="time-toggle" aria-label="Change lighting">Day</button>
+    <button type="button" class="pill" data-view="game" aria-label="Stars and achievements"><img class="ico" data-icon="star" alt=""> <span id="sidebar-xp-text">0 XP</span></button>
+    <button type="button" class="pill" data-view="game" aria-label="Achievements"><img class="ico" data-icon="achievements" alt=""></button>
+  </div>
+</header>
 
-<!-- 2. HEADER -->
-    <header class="top-right-header">
-        <div class="hub-logo-title">Notes & Tasks Hub</div>
-        <div class="live-datetime-widget" id="live-datetime">Loading date & time...</div>
-    </header>
+<button type="button" id="mini-dock" class="pill" data-view="timer" aria-label="Open focus timer"><img class="ico" data-icon="timer" alt=""> <span id="mini-timer">25:00</span></button>
 
-<!-- 3. SIDEBAR -->
-    <aside class="left-full-sidebar">
-        <div class="app-brand-template">
-            <div class="brand-logo-circle"><img src="assets/pippindawg.png" alt="Pippin Logo" class="brand-logo-img"></div>
-            <span class="brand-name">Pippin</span>
-        </div>
-        <div class="sidebar-top-section">
-            <div class="taskbar-item-wrapper">
-                <button class="taskbar-tab" onclick="toggleTaskbarTab('notes', event)">Notes & Tasks</button>
-                <div class="taskbar-dropdown-panel" id="panel-notes">
-                    <div class="panel-header"><button class="back-btn" onclick="closeDropdownPanel()">Back</button><h3>Active Notes & Tasks</h3></div>
-                    <div class="items-grid" id="notes-grid"></div>
-                </div>
-            </div>
-            <div class="taskbar-item-wrapper">
-                <button class="taskbar-tab" onclick="toggleTaskbarTab('calendar', event)">Calendar</button>
-                <div class="taskbar-dropdown-panel" id="panel-calendar">
-                    <div class="panel-header"><button class="back-btn" onclick="closeDropdownPanel()">Back</button><h3>October 2026</h3></div>
-                    <div class="small-calendar-grid" id="small-cal-grid"></div>
-                </div>
-            </div>
-            <div class="taskbar-item-wrapper">
-                <button class="taskbar-tab" onclick="toggleTaskbarTab('reminders', event)">Reminders</button>
-                <div class="taskbar-dropdown-panel" id="panel-reminders">
-                    <div class="panel-header"><button class="back-btn" onclick="closeDropdownPanel()">Back</button><h3>Reminders</h3>
-                        <button class="pomo-btn" style="font-size:0.75rem; padding:3px 8px;" onclick="openAddReminderModal()">New</button></div>
-                    <div class="items-grid" id="reminders-grid"></div>
-                </div>
-            </div>
-            <div class="taskbar-item-wrapper">
-                <button class="taskbar-tab" onclick="toggleTaskbarTab('archive', event)">Archive</button>
-                <div class="taskbar-dropdown-panel" id="panel-archive">
-                    <div class="panel-header"><button class="back-btn" onclick="closeDropdownPanel()">Back</button><h3>Archive</h3></div>
-                    <div class="items-grid" id="archive-grid"></div>
-                </div>
-            </div>
-            <div class="taskbar-item-wrapper">
-                <button class="taskbar-tab" onclick="toggleTaskbarTab('trash', event)">Trash</button>
-                <div class="taskbar-dropdown-panel" id="panel-trash">
-                    <div class="panel-header"><button class="back-btn" onclick="closeDropdownPanel()">Back</button><h3>Trash</h3>
-                        <button class="pomo-btn" onclick="emptyTrashNow()" style="font-size:0.75rem; padding:3px 8px;">Clear</button></div>
-                    <div class="items-grid" id="trash-grid"></div>
-                </div>
-            </div>
-        </div>
-    </aside>
+<main id="panels">
+<section id="view-home" class="view" hidden></section>
 
-<!-- 4. MAIN WORKSPACE -->
-    <main class="desktop-workspace">
-        <div class="containerless-timer-section">
-            <div class="timer-mascot-wrapper" onclick="cycleMascotImage()" title="Tap to change photo">
-                <img id="mascot-img" src="assets/pippinchill.png" alt="Pippin Mascot" class="mascot-img-asset">
-            </div>
-            <p class="mode-indicator" id="status-text">Focus</p>
-            <div class="timer-display" id="timer" title="Click to edit time">00:25:00</div>
+<section id="view-timer" class="view" hidden><button type="button" class="handle" aria-label="Close"></button><div class="view-head"><h2>Focus Timer</h2><button type="button" data-close>← Back to Room</button></div>
+  <div class="row"><button type="button" data-mode="25" class="active">Focus 25</button><button type="button" data-mode="5">Short 5</button><button type="button" data-mode="15">Long 15</button></div>
+  <div id="timer" role="timer">25:00</div>
+  <canvas id="timer-bunny" aria-hidden="true"></canvas>
+  <p class="center" id="status-text"></p>
+  <p class="center caption" id="timer-speech"></p>
+  <div class="row"><button type="button" id="start-btn" class="primary">Start</button><button type="button" id="pause-btn">Pause</button><button type="button" id="reset-btn">Reset</button></div>
+  <p class="center caption"><strong id="focus-count">0</strong> sessions · <strong id="game-focus-minutes">0</strong> minutes focused</p>
+  <details><summary>Custom time</summary>
+    <div class="three"><input id="input-hours" type="number" min="0" max="24" placeholder="Hours" aria-label="Hours"><input id="input-minutes" type="number" min="0" max="59" placeholder="Minutes" aria-label="Minutes"><input id="input-seconds" type="number" min="0" max="59" placeholder="Seconds" aria-label="Seconds"></div>
+    <div class="row"><button type="button" id="save-time-btn">Set time</button></div>
+  </details>
+</section>
 
-<div class="time-input-container" id="input-container">
-                <input type="number" id="input-hours" class="time-input" min="0" max="23" placeholder="HH">
-                <span>:</span>
-                <input type="number" id="input-minutes" class="time-input" min="0" max="59" placeholder="MM">
-                <span>:</span>
-                <input type="number" id="input-seconds" class="time-input" min="0" max="59" placeholder="SS">
-                <button class="save-time-btn" id="save-time-btn">Set</button>
-            </div>
+<section id="view-notes" class="view" hidden><button type="button" class="handle" aria-label="Close"></button><div class="view-head"><h2>Notes</h2><button type="button" data-close>← Back to Room</button></div>
+  <div class="bar"><input id="notes-search" type="search" placeholder="Search notes..." aria-label="Search notes"><button type="button" class="primary" data-create="note">+ New</button></div>
+  <p class="caption" id="notes-search-count"></p>
+  <div id="notes-grid"></div>
+</section>
 
-<div class="controls-grid" id="controls-container">
-                <button class="pomo-btn" id="start-btn" onclick="startTimer()">Start</button>
-                <button class="pomo-btn" id="pause-btn" onclick="pauseTimer()">Pause</button>
-                <button class="pomo-btn" id="reset-btn" onclick="resetTimer()">Reset</button>
-            </div>
+<section id="view-calendar" class="view" hidden><button type="button" class="handle" aria-label="Close"></button><div class="view-head"><h2>Calendar</h2><button type="button" data-close>← Back to Room</button></div>
+  <div class="bar between"><button type="button" id="prev-month" aria-label="Previous month">◀</button><h3 id="calendar-month-label"></h3><button type="button" id="next-month" aria-label="Next month">▶</button></div>
+  <div class="weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+  <div id="calendar-grid"></div>
+  <div class="bar between divider"><h3 id="selected-date-heading"></h3><button type="button" class="primary" id="add-event-btn">+ Event</button></div>
+  <div id="selected-date-events"></div>
+</section>
 
-<div class="mode-toggles">
-                <button class="mode-btn active" onclick="setMode(25, 'Focus', this)">Focus (25m)</button>
-                <button class="mode-btn" onclick="setMode(5, 'Short Rest Break', this)">Short Break (5m)</button>
-                <button class="mode-btn" onclick="setMode(15, 'Long Cozy Break', this)">Long Break (15m)</button>
-            </div>
+<section id="view-study" class="view" hidden><button type="button" class="handle" aria-label="Close"></button><div class="view-head"><h2>Courses</h2><button type="button" data-close>← Back to Room</button></div>
+  <div class="bar between"><p class="caption"><span id="course-count">0</span> subjects · <span id="lesson-count">0</span> lessons</p><button type="button" class="primary" id="add-course-btn">+ Subject</button></div>
+  <div id="courses-grid"></div>
+  <div class="bar between divider"><h3>Lessons</h3><button type="button" id="add-lesson-btn">+ Lesson</button></div>
+  <div id="lessons-grid"></div>
+  <div class="divider"><h3>Knowledge Journal</h3>
+    <textarea id="journal-entry" rows="3" placeholder="What did you learn today?" aria-label="Journal entry"></textarea>
+    <button type="button" id="save-journal">Save reflection</button>
+    <div id="journal-history"></div></div>
+</section>
 
-<div class="float-launch-row">
-                <button class="desktop-float-btn" onclick="toggleDesktopFloat()" title="Float Pippin over other apps (Always on Top)">&#10697;</button>
-            </div>
-        </div>
-    </main>
+<section id="view-flashcards" class="view" hidden><button type="button" class="handle" aria-label="Close"></button><div class="view-head"><h2>Flashcards</h2><button type="button" data-close>← Back to Room</button></div>
+  <p class="caption" id="flashcard-preview"></p><div id="flashcards-content"></div>
+</section>
 
-<!-- 5. BASE RADIAL FAM -->
-    <div class="radial-fam-wrapper" id="fam-wrapper">
-        <div class="radial-options" id="radial-options">
-            <button class="radial-item" onclick="openNoteModal('note')">Note</button>
-            <button class="radial-item" onclick="openNoteModal('list')">List</button>
-            <button class="radial-item" onclick="openNoteModal('text')">Text</button>
-            <button class="radial-item" onclick="openNoteModal('calculator')">Calculator</button>
-            <button class="radial-item" onclick="openNoteModal('drawing')">Drawing</button>
-            <button class="radial-item" onclick="openNoteModal('image')">Image</button>
-        </div>
-        <button class="fam-main-btn" id="fam-main-btn">+</button>
-    </div>
+<section id="view-quiz" class="view" hidden><button type="button" class="handle" aria-label="Close"></button><div class="view-head"><h2>Quiz</h2><button type="button" data-close>← Back to Room</button></div>
+  <div id="quiz-content"></div>
+</section>
 
-<!-- 6. CALENDAR MODAL -->
-    <div class="paper-modal-overlay" id="calendar-date-modal">
-        <div class="paper-writing-pad">
-            <div class="pad-header">
-                <h3 id="cal-date-modal-title">Date Options</h3>
-                <button class="drawer-close" onclick="closeCalendarModal()">&times;</button>
-            </div>
-            <div class="pad-body">
-                <p style="font-size:0.85rem; color:#5c3d2e; margin-bottom:10px;">Write event notes or set a reminder for this date:</p>
-                <input type="text" class="pad-input" id="cal-event-text" placeholder="What's happening on this day?" style="font-weight:bold; margin-bottom:12px;">
-                <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px;">
-                    <label style="font-size:0.85rem; color:#5c3d2e; cursor:pointer;"><input type="checkbox" id="cal-pin-checkbox"> Pin to Date</label>
-                    <label style="font-size:0.85rem; color:#5c3d2e; cursor:pointer;"><input type="checkbox" id="cal-reminder-checkbox"> Set as Reminder</label>
-                </div>
-            </div>
-            <div class="pad-footer-actions">
-                <button class="pad-action-btn save" onclick="saveCalendarEvent()">Save Event</button>
-                <button class="pad-action-btn delete" onclick="closeCalendarModal()">Cancel</button>
-            </div>
-        </div>
-    </div>
+<section id="view-inventory" class="view" hidden><button type="button" class="handle" aria-label="Close"></button><div class="view-head"><h2>Wardrobe</h2><button type="button" data-close>← Back to Room</button></div>
+  <p class="caption">Tap to dress Pippin. Hat and flower crown swap with each other.</p>
+  <div id="inventory-grid"></div>
+</section>
 
-<!-- 7. PAPER MODAL -->
-    <div class="paper-modal-overlay" id="paper-modal">
-        <div class="paper-writing-pad" id="writing-pad-container">
-            <div class="pad-header">
-                <h3 id="modal-title">New Paper Note</h3>
-                <button class="drawer-close" onclick="closeNoteModal()">&times;</button>
-            </div>
-            <div class="pad-body" id="pad-body-content"></div>
-            <div class="pad-pin-option" id="pin-option-wrapper">
-                <label style="cursor:pointer;"><input type="checkbox" id="pad-pin-checkbox"> Pin this item</label>
-            </div>
-            <div class="pad-footer-actions">
-                <button class="pad-action-btn save" onclick="savePaperNote()">Save</button>
-                <button class="pad-action-btn delete" onclick="discardPaperNote()">Delete</button>
-                <button class="pad-action-btn share" onclick="sharePaperNote()">Share</button>
-            </div>
-        </div>
-    </div>
+<section id="view-game" class="view" hidden><button type="button" class="handle" aria-label="Close"></button><div class="view-head"><h2>Achievements</h2><button type="button" data-close>← Back to Room</button></div>
+  <h3 id="game-level">Bunbun</h3>
+  <p><strong id="game-total-xp">0 XP</strong> <span class="caption" id="next-level-text"></span></p>
+  <div class="track"><div id="game-xp-bar"></div></div>
+  <p class="caption"><span id="game-sessions">0</span> sessions · <span id="game-completed-lessons">0</span> lessons done · <span id="achievement-count">0</span> badges</p>
+  <div id="achievements-grid" class="divider"></div>
+</section>
 
-<!-- 8. FLOATING COMPANION (ONE mascot + timer unit; controls below; FAB bottom-right) -->
-  <!-- FLOATING COMPANION — [MASCOT][TIMER] / controls below / FAB bottom-right -->
-<aside id="pippin-floating-companion" class="floating-companion mode-unlocked" role="region" aria-label="Pippin Study Companion">
-    <div class="resize-handle rh-n" data-dir="n"></div>
-    <div class="resize-handle rh-e" data-dir="e"></div>
-    <div class="resize-handle rh-s" data-dir="s"></div>
-    <div class="resize-handle rh-w" data-dir="w"></div>
-    <div class="resize-handle rh-nw" data-dir="nw"></div>
-    <div class="resize-handle rh-ne" data-dir="ne"></div>
-    <div class="resize-handle rh-sw" data-dir="sw"></div>
-    <div class="resize-handle rh-se" data-dir="se"></div>
+<section id="view-settings" class="view" hidden><button type="button" class="handle" aria-label="Close"></button><div class="view-head"><h2>Settings</h2><button type="button" data-close>← Back to Room</button></div>
+  <label class="setting">Sound effects <input type="checkbox" id="sound-toggle"></label>
+  <label class="setting">Lighting <select id="light-select"><option value="auto">Automatic</option><option value="day">Day</option><option value="night">Night</option></select></label>
+  <label class="setting">Timer alerts <button type="button" id="request-notification-btn">Enable</button></label>
+</section>
+</main>
 
-<div class="companion-drag-handle" id="companion-drag-handle">
-        <div class="topbar-left">
-            <span class="drag-dots">&#8942;&#8942;</span>
-            <span class="companion-title-tag">Pippin</span>
-        </div>
-        <div class="companion-header-actions">
-            <button type="button" class="companion-icon-btn" id="companion-lock-btn" onclick="toggleCompanionLock()">Lock</button>
-            <button type="button" class="companion-icon-btn" onclick="closeCompanion()">Close</button>
-        </div>
-    </div>
+<nav class="dock" aria-label="Main"><button type="button" data-view="home"><img class="ico" data-icon="home" alt=""><span>Room</span></button><button type="button" data-view="timer"><img class="ico" data-icon="timer" alt=""><span>Focus</span></button><button type="button" data-view="notes"><img class="ico" data-icon="notebook" alt=""><span>Notes</span></button><button type="button" data-view="calendar"><img class="ico" data-icon="calendar" alt=""><span>Plan</span></button><button type="button" data-view="study"><img class="ico" data-icon="courses" alt=""><span>Courses</span></button><button type="button" data-view="flashcards"><img class="ico" data-icon="flashcards" alt=""><span>Cards</span></button><button type="button" data-view="quiz"><img class="ico" data-icon="quiz" alt=""><span>Quiz</span></button><button type="button" data-view="inventory"><img class="ico" data-icon="inventory" alt=""><span>Outfits</span></button><button type="button" data-view="settings"><img class="ico" data-icon="settings" alt=""><span>Settings</span></button></nav>
 
-<div class="floating-datetime-box"><span id="floating-live-date">Loading...</span></div>
+<div class="modal" id="item-modal" aria-hidden="true">
+<div class="modal-card ">
+<button type="button" class="modal-close" aria-label="Close">✕</button>
+<h2 id="item-modal-title">New Note</h2>
+<form id="item-form"><input type="hidden" id="item-id"><input type="hidden" id="item-type">
+<label>Title<input id="item-title"></label><label>Note<textarea id="item-body" rows="7"></textarea></label>
+<label><input type="checkbox" id="item-pinned"> Pin this note</label><div class="button-row"><button type="submit" class="primary-button">Save</button><button type="button" id="item-cancel-btn">Cancel</button></div></form>
+</div>
+</div>
+<div class="modal" id="calendar-modal" aria-hidden="true">
+<div class="modal-card ">
+<button type="button" class="modal-close" aria-label="Close">✕</button>
+<h2>Event</h2>
+<form id="calendar-form"><input type="hidden" id="calendar-event-id">
+<label>Title<input id="calendar-event-title" required></label><label>Details<textarea id="calendar-event-description" rows="3"></textarea></label>
+<label>Date<input type="date" id="calendar-event-date" required></label><label>Time<input type="time" id="calendar-event-time"></label><div class="button-row"><button type="submit" class="primary-button">Save</button><button type="button" id="calendar-cancel-btn">Cancel</button></div></form>
+</div>
+</div>
+<div class="modal" id="course-modal" aria-hidden="true">
+<div class="modal-card ">
+<button type="button" class="modal-close" aria-label="Close">✕</button>
+<h2>Subject</h2>
+<form id="course-form"><label>Name<input id="course-name" required></label><label>Description<textarea id="course-description" rows="3"></textarea></label><div class="button-row"><button type="submit" class="primary-button">Save</button><button type="button" id="course-cancel-btn">Cancel</button></div></form>
+</div>
+</div>
+<div class="modal" id="lesson-modal" aria-hidden="true">
+<div class="modal-card ">
+<button type="button" class="modal-close" aria-label="Close">✕</button>
+<h2>Lesson</h2>
+<form id="lesson-form"><label>Subject<select id="lesson-course"></select></label><label>Title<input id="lesson-title" required></label>
+<label>Content<textarea id="lesson-content" rows="8" placeholder="Q: Your question?&#10;A: Your answer."></textarea></label><div class="button-row"><button type="submit" class="primary-button">Save</button><button type="button" id="lesson-cancel-btn">Cancel</button></div></form>
+</div>
+</div>
+<div id="toast-container" aria-live="polite"></div>
+<script>
+"use strict";
 
-<div class="companion-main">
-        <div class="companion-left-col">
-            <div class="companion-timer-row">
-                <div class="companion-mascot-wrapper" onclick="cycleMascotImage()" title="Tap to switch Pippin's mood">
-                    <img id="companion-mascot-img" class="companion-mascot-img" src="assets/pippinchill.png" alt="Pippin Mascot">
-                </div>
-                <div class="companion-timer-info">
-                    <span class="companion-mode-text" id="companion-mode-text">Focus</span>
-                    <div class="companion-timer-display" id="companion-timer-display" onclick="enableFloatingTimeEdit()" title="Click to edit time">00:25:00</div>
-                    <div class="companion-time-edit-box" id="companion-time-edit-box">
-                        <input type="number" id="floating-input-h" min="0" max="99" value="00"><span>:</span>
-                        <input type="number" id="floating-input-m" min="0" max="59" value="25"><span>:</span>
-                        <input type="number" id="floating-input-s" min="0" max="59" value="00">
-                        <button type="button" onclick="saveFloatingTimeEdit()">Set</button>
-                        <button type="button" onclick="cancelFloatingTimeEdit()">&#10005;</button>
-                    </div>
-                </div>
+/* =========================================================
+   PIPPIN — COZY PIXEL STUDY LIFE
+   Complete JavaScript foundation
+   ========================================================= */
+
+const STORAGE_KEY = "pippin-desktop-v2";
+const TIMER_KEY = "pippin-timer-v1";
+
+/* ---------------------------------------------------------
+   UTILITIES
+--------------------------------------------------------- */
+
+const $ = (selector, parent = document) =>
+    parent.querySelector(selector);
+
+const $$ = (selector, parent = document) =>
+    [...parent.querySelectorAll(selector)];
+
+const getElement = (...ids) => {
+    for (const id of ids) {
+        const element = document.getElementById(id);
+        if (element) return element;
+    }
+    return null;
+};
+
+const setText = (id, value) => {
+    const element = getElement(id);
+    if (element) element.textContent = value;
+};
+
+const setHTML = (id, value) => {
+    const element = getElement(id);
+    if (element) element.innerHTML = value;
+};
+
+const escapeHTML = value =>
+    String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+
+const todayKey = () => {
+    const date = new Date();
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0")
+    ].join("-");
+};
+
+const makeId = () =>
+    `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
+const formatDate = dateString => {
+    const date = new Date(`${dateString}T12:00:00`);
+    if (Number.isNaN(date.getTime())) return dateString;
+    return date.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+    });
+};
+
+const closeModal = modal => {
+    if (!modal) return;
+    modal.classList.remove("active", "show", "open");
+    modal.setAttribute("aria-hidden", "true");
+};
+
+const openModal = modal => {
+    if (!modal) return;
+    modal.classList.add("active");
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+};
+
+const getModal = id => getElement(id);
+
+/* ---------------------------------------------------------
+   DATA
+--------------------------------------------------------- */
+
+const defaultData = {
+    notes: [],
+    events: [],
+    courses: [],
+    lessons: [],
+    journal: [],
+    achievements: [],
+    inventory: [],
+    equippedDecorations: [],
+    totalXP: 0,
+    spentXP: 0,
+    focusMinutes: 0,
+    focusDate: todayKey(),
+    completedSessions: 0,
+    completedLessons: [],
+    reviewedNotes: [],
+    rewardsClaimed: []
+};
+
+function loadData() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+        if (!saved || typeof saved !== "object") {
+            return structuredClone(defaultData);
+        }
+
+        const data = { ...defaultData, ...saved };
+
+        // Compatibility with older Pippin saves.
+        if (!Array.isArray(data.notes)) {
+            data.notes = Array.isArray(saved.items) ? saved.items : [];
+        }
+
+        [
+            "notes",
+            "events",
+            "courses",
+            "lessons",
+            "journal",
+            "achievements",
+            "inventory",
+            "equippedDecorations",
+            "completedLessons",
+            "reviewedNotes",
+            "rewardsClaimed"
+        ].forEach(key => {
+            if (!Array.isArray(data[key])) data[key] = [];
+        });
+
+        return data;
+    } catch (error) {
+        console.warn("Pippin could not load saved data:", error);
+        return structuredClone(defaultData);
+    }
+}
+
+let data = loadData();
+
+function saveData() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+        console.error("Pippin could not save:", error);
+        showToast("Couldn't save your changes. Check browser storage.");
+    }
+}
+
+/* ---------------------------------------------------------
+   TOASTS
+--------------------------------------------------------- */
+
+function showToast(message, duration = 2600) {
+    const container = getElement("toast-container");
+
+    if (!container) {
+        console.log(message);
+        return;
+    }
+
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add("show"));
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+/* ---------------------------------------------------------
+   NAVIGATION
+--------------------------------------------------------- */
+
+const views = ["home", "notes", "calendar", "study", "game"];
+
+function showView(viewName) {
+    if (!views.includes(viewName)) return;
+
+    views.forEach(name => {
+        const view = getElement(`view-${name}`);
+        if (view) {
+            view.classList.toggle("active", name === viewName);
+            view.hidden = name !== viewName;
+        }
+
+        $$(`[data-view="${name}"]`).forEach(button => {
+            button.classList.toggle("active", name === viewName);
+            if (button.hasAttribute("aria-current")) {
+                button.setAttribute(
+                    "aria-current",
+                    name === viewName ? "page" : "false"
+                );
+            }
+        });
+    });
+
+    if (viewName === "home") renderHome();
+    if (viewName === "notes") renderNotes();
+    if (viewName === "calendar") renderCalendar();
+    if (viewName === "study") renderStudyHub();
+    if (viewName === "game") renderGame();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.addEventListener("click", event => {
+    const navigation = event.target.closest("[data-view]");
+    if (navigation) {
+        event.preventDefault();
+        showView(navigation.dataset.view);
+    }
+});
+
+/* ---------------------------------------------------------
+   LIVE DATE AND TIME
+--------------------------------------------------------- */
+
+function updateClock() {
+    const now = new Date();
+
+    const element = getElement("live-datetime");
+    if (element) {
+        element.textContent = now.toLocaleString(undefined, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+        });
+    }
+
+    const dateElement = getElement("home-date");
+    if (dateElement) {
+        dateElement.textContent = now.toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "long",
+            day: "numeric"
+        });
+    }
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+/* ---------------------------------------------------------
+   BUNNY COMPANION EXPRESSIONS
+--------------------------------------------------------- */
+
+const bunnyPoses = [
+    "idle",
+    "happy",
+    "studying",
+    "sleeping",
+    "waving",
+    "excited"
+];
+
+function setBunnyPose(pose, speech) {
+    if (!bunnyPoses.includes(pose)) pose = "idle";
+
+    const bunny = getElement("room-bunny-image");
+    const floatingBunny = getElement(
+        "companion-bunny-image",
+        "floating-bunny-image"
+    );
+
+    [bunny, floatingBunny].forEach(image => {
+        if (!image) return;
+
+        image.dataset.pose = pose;
+        image.classList.remove(
+            ...bunnyPoses.map(name => `pose-${name}`)
+        );
+        image.classList.add(`pose-${pose}`);
+        image.src = `assets/characters/bunny/bunny-${pose}.png`;
+    });
+
+    // Sleeping moves Pippin from the rug to the bed.
+    getElement("room-bunny-btn")?.classList.toggle(
+        "sleeping",
+        pose === "sleeping"
+    );
+
+    const speechElement = getElement("bunny-speech");
+    if (speechElement && speech) {
+        speechElement.textContent = speech;
+    }
+}
+
+/* ---------------------------------------------------------
+   ROOM INTERACTIONS
+--------------------------------------------------------- */
+
+function handleRoomAction(action) {
+    switch (action) {
+        case "notes":
+            showView("notes");
+            break;
+
+        case "focus":
+            openFocusModal();
+            break;
+
+        case "study":
+            showView("study");
+            break;
+
+        case "calendar":
+            showView("calendar");
+            break;
+
+        default:
+            return;
+    }
+}
+
+document.addEventListener("click", event => {
+    const roomAction = event.target.closest("[data-room-action]");
+    if (roomAction) {
+        handleRoomAction(roomAction.dataset.roomAction);
+    }
+});
+
+/* ---------------------------------------------------------
+   NOTES
+--------------------------------------------------------- */
+
+let editingNoteId = null;
+
+function getActiveNotes() {
+    return data.notes.filter(note => !note.deleted);
+}
+
+function renderNotes() {
+    const grid = getElement("notes-grid");
+    const searchInput = getElement("notes-search");
+    const search = (searchInput?.value || "").toLowerCase().trim();
+
+    const notes = getActiveNotes().filter(note => {
+        const title = (note.title || "").toLowerCase();
+        const body = (note.body || "").toLowerCase();
+        return title.includes(search) || body.includes(search);
+    });
+
+    setText("notes-search-count", `${notes.length} notes`);
+
+    if (!grid) return;
+
+    if (!notes.length) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">📔</div>
+                <h3>${search ? "No matching notes" : "Your notebook is empty"}</h3>
+                <p>${search
+                    ? "Try another search."
+                    : "Create your first little note!"}</p>
             </div>
-            <div class="companion-bottom-controls">
-                <button type="button" class="companion-control-btn" id="companion-play-toggle-btn" title="Start / Pause">
-                    <span id="companion-play-icon" class="ctrl-icon">&#9654;</span><span id="play-btn-label">Start</span>
+        `;
+        return;
+    }
+
+    const sorted = [...notes].sort((a, b) => {
+        if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+
+    grid.innerHTML = sorted.map(note => `
+        <article class="note-card pixel-panel"
+            data-note-card="${escapeHTML(note.id)}">
+            <div class="note-card-header">
+                <h3>${escapeHTML(note.title || "Untitled note")}</h3>
+                ${note.pinned ? '<span title="Pinned">📌</span>' : ""}
+            </div>
+            <p>${escapeHTML(note.body || "").slice(0, 220)}</p>
+            <small>${formatDate(note.date || todayKey())}</small>
+            <div class="note-card-actions">
+                <button type="button" data-note-edit="${escapeHTML(note.id)}">
+                    Edit
                 </button>
-                <button type="button" class="companion-control-btn btn-ctrl-restart" id="companion-reset-btn" title="Reset">
-                    <span class="ctrl-icon">&#8634;</span> Reset
+                <button type="button" data-note-review="${escapeHTML(note.id)}">
+                    Review
+                </button>
+                <button type="button" data-note-delete="${escapeHTML(note.id)}">
+                    Delete
                 </button>
             </div>
-        </div>
+        </article>
+    `).join("");
+}
 
-<div class="companion-multihub-wrapper" id="companion-multihub-wrapper">
-            <nav class="companion-radial-menu" aria-label="Tools Radial Menu">
-                <button type="button" class="companion-radial-btn" onclick="openFloatingTool('notes')">Notes</button>
-                <button type="button" class="companion-radial-btn" onclick="openFloatingTool('lists')">Lists</button>
-                <button type="button" class="companion-radial-btn" onclick="openFloatingTool('drawing')">Drawing</button>
-                <button type="button" class="companion-radial-btn" onclick="openFloatingTool('image')">Image</button>
-                <button type="button" class="companion-radial-btn" onclick="openFloatingTool('calculator')">Calc</button>
-                <button type="button" class="companion-radial-btn" onclick="openFloatingTool('shortcuts')">Keys</button>
-            </nav>
-            <button type="button" class="companion-multihub-fab" id="companion-multihub-fab" onclick="toggleFloatingMultiHub()" title="Tools MultiHub (+)">+</button>
-        </div>
-    </div>
+function openNoteEditor(noteId = null) {
+    editingNoteId = noteId;
 
-<div class="floating-sub-window" id="floating-sub-window">
-        <div class="sub-window-header">
-            <span id="sub-window-title">Tool Workspace</span>
-            <button type="button" class="drawer-close" onclick="closeFloatingSubWindow()">&#10005;</button>
-        </div>
-        <div class="sub-window-content" id="sub-window-content">
-            <div class="f-tool-view" id="ftool-notes" style="display:none;">
-                <input type="text" class="pad-input" id="float-note-title" placeholder="Note title..." style="font-weight:bold;">
-                <textarea class="pad-textarea" id="float-note-body" placeholder="Write study notes here..."></textarea>
-                <div class="tool-actions-bar"><button type="button" class="pad-action-btn save" onclick="saveFloatingNote()">Save Note</button></div>
-            </div>
-            <div class="f-tool-view" id="ftool-lists" style="display:none;">
-                <div class="list-add-row">
-                    <input type="text" id="float-new-item-input" class="cozy-input" placeholder="Add new task..." onkeydown="handleFloatingListEnter(event)">
-                    <button type="button" class="btn-add-item" onclick="addFloatingListItem()">+ Add</button>
-                </div>
-                <ul id="float-list-items-box" class="list-items-container"></ul>
-            </div>
-            <div class="f-tool-view" id="ftool-drawing" style="display:none;">
-                <div class="canvas-toolbar">
-                    <input type="color" id="fdraw-color" value="#4a2c1d" onchange="setFloatingDrawColor(this.value)">
-                    <button type="button" class="canvas-tool-btn" onclick="clearFloatingCanvas()">Clear Canvas</button>
-                </div>
-                <canvas id="float-drawing-canvas" width="340" height="120"></canvas>
-            </div>
-            <div class="f-tool-view" id="ftool-image" style="display:none;">
-                <input type="text" class="pad-input" id="float-image-title" placeholder="Image title..." style="font-weight:bold;">
-                <div class="image-upload-dropzone" onclick="triggerFloatImagePick()">
-                    <div id="float-image-preview">Click to select a photo</div>
-                    <input type="file" id="float-image-file" accept="image/*" style="display:none;" onchange="handleFloatImageUpload(event)">
-                </div>
-                <textarea class="pad-textarea" id="float-image-caption" placeholder="Add a caption..."></textarea>
-                <div class="tool-actions-bar"><button type="button" class="pad-action-btn save" onclick="saveFloatingImage()">Save Image</button></div>
-            </div>
-            <div class="f-tool-view" id="ftool-calculator" style="display:none;">
-                <div class="calc-screen">
-                    <div class="calc-formula" id="fcalc-formula">&nbsp;</div>
-                    <div class="calc-value" id="fcalc-display">0</div>
-                </div>
-                <div class="calc-keys">
-                    <button type="button" class="calc-btn btn-clear" onclick="fcalcClear()">C</button>
-                    <button type="button" class="calc-btn btn-del" onclick="fcalcDelete()">DEL</button>
-                    <button type="button" class="calc-btn btn-op" onclick="fcalcOp('/')">&divide;</button>
-                    <button type="button" class="calc-btn btn-op" onclick="fcalcOp('*')">&times;</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('7')">7</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('8')">8</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('9')">9</button>
-                    <button type="button" class="calc-btn btn-op" onclick="fcalcOp('-')">-</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('4')">4</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('5')">5</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('6')">6</button>
-                    <button type="button" class="calc-btn btn-op" onclick="fcalcOp('+')">+</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('1')">1</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('2')">2</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('3')">3</button>
-                    <button type="button" class="calc-btn btn-equals" onclick="fcalcEqual()">=</button>
-                    <button type="button" class="calc-btn btn-num zero-btn" onclick="fcalcNum('0')">0</button>
-                    <button type="button" class="calc-btn btn-num" onclick="fcalcNum('.')">.</button>
-                </div>
-                <div class="calc-history-box">
-                    <div class="history-header"><h3>History</h3>
-                        <div class="history-actions-row"><button type="button" class="btn-hist-small" onclick="clearCalculationHistory()">Clear</button></div>
-                    </div>
-                    <div class="calc-history-list" id="fcalc-history-list"></div>
-                </div>
-            </div>
-            <div class="f-tool-view" id="ftool-shortcuts" style="display:none;">
-                <div class="shortcuts-table">
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Space</kbd></span><span class="shortcut-desc">Start / Pause</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>M</kbd></span><span class="shortcut-desc">MultiHub menu</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Ctrl</kbd>+<kbd>K</kbd></span><span class="shortcut-desc">Calculator</span></div>
-                    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Esc</kbd></span><span class="shortcut-desc">Close tool</span></div>
-                </div>
-            </div>
-        </div>
-    </div>
-</aside>
+    const note = noteId
+        ? data.notes.find(item => item.id === noteId)
+        : null;
 
-<script src="pippin.js"></script>
+    const modal = getModal("item-modal");
+    const form = getElement("item-form");
+
+    if (!modal || !form) {
+        showToast("The note editor could not be found.");
+        return;
+    }
+
+    form.reset();
+
+    setText("item-modal-title", note ? "Edit Note" : "New Note");
+
+    const idField = getElement("item-id");
+    const typeField = getElement("item-type");
+    const titleField = getElement("item-title");
+    const bodyField = getElement("item-body");
+    const pinnedField = getElement("item-pinned");
+
+    if (idField) idField.value = note?.id || "";
+    if (typeField) typeField.value = "note";
+    if (titleField) titleField.value = note?.title || "";
+    if (bodyField) bodyField.value = note?.body || "";
+    if (pinnedField) pinnedField.checked = !!note?.pinned;
+
+    openModal(modal);
+}
+
+function saveNote(event) {
+    event.preventDefault();
+
+    const titleField = getElement("item-title");
+    const bodyField = getElement("item-body");
+    const pinnedField = getElement("item-pinned");
+
+    const title = titleField?.value.trim() || "";
+    const body = bodyField?.value.trim() || "";
+
+    if (!title && !body) {
+        showToast("Write something before saving!");
+        return;
+    }
+
+    const existing = data.notes.find(note => note.id === editingNoteId);
+
+    if (existing) {
+        existing.title = title || "Untitled note";
+        existing.body = body;
+        existing.pinned = !!pinnedField?.checked;
+        existing.updatedAt = Date.now();
+    } else {
+        data.notes.push({
+            id: makeId(),
+            title: title || "Untitled note",
+            body,
+            pinned: !!pinnedField?.checked,
+            date: todayKey(),
+            updatedAt: Date.now(),
+            deleted: false
+        });
+    }
+
+    saveData();
+    closeModal(getModal("item-modal"));
+    renderNotes();
+    renderHome();
+    showToast(existing ? "Note updated!" : "New note saved!");
+    checkAchievements();
+}
+
+function deleteNote(noteId) {
+    const note = data.notes.find(item => item.id === noteId);
+    if (!note) return;
+
+    note.deleted = true;
+    saveData();
+    renderNotes();
+    renderHome();
+    showToast("Note moved to trash.");
+}
+
+function reviewNote(noteId) {
+    const note = data.notes.find(item => item.id === noteId);
+    if (!note) return;
+
+    const rewardKey = `note-review:${noteId}`;
+
+    if (!data.rewardsClaimed.includes(rewardKey)) {
+        data.rewardsClaimed.push(rewardKey);
+        addXP(10, "Note reviewed!");
+    }
+
+    note.lastReviewed = Date.now();
+    if (!data.reviewedNotes.includes(noteId)) {
+        data.reviewedNotes.push(noteId);
+    }
+
+    saveData();
+    showToast("Note reviewed! Keep learning.");
+}
+
+document.addEventListener("input", event => {
+    if (event.target.id === "notes-search") renderNotes();
+});
+
+document.addEventListener("submit", event => {
+    if (event.target.id === "item-form") saveNote(event);
+});
+
+document.addEventListener("click", event => {
+    const edit = event.target.closest("[data-note-edit]");
+    const review = event.target.closest("[data-note-review]");
+    const remove = event.target.closest("[data-note-delete]");
+
+    if (edit) openNoteEditor(edit.dataset.noteEdit);
+    if (review) reviewNote(review.dataset.noteReview);
+
+    if (remove && confirm("Move this note to the trash?")) {
+        deleteNote(remove.dataset.noteDelete);
+    }
+
+    if (event.target.closest('[data-create="note"]')) {
+        openNoteEditor();
+    }
+});
+
+/* ---------------------------------------------------------
+   CALENDAR
+--------------------------------------------------------- */
+
+let calendarDate = new Date();
+let selectedDate = todayKey();
+let editingEventId = null;
+
+function dateKey(year, month, day) {
+    return [
+        year,
+        String(month + 1).padStart(2, "0"),
+        String(day).padStart(2, "0")
+    ].join("-");
+}
+
+function renderCalendar() {
+    const grid = getElement("calendar-grid");
+    const label = getElement("calendar-month-label");
+
+    if (!grid) return;
+
+    const year = calendarDate.getFullYear();
+    const month = calendarDate.getMonth();
+
+    if (label) {
+        label.textContent = calendarDate.toLocaleDateString(undefined, {
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    let html = "";
+
+    for (let i = 0; i < firstDay; i++) {
+        html += `<div class="calendar-day empty"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const key = dateKey(year, month, day);
+        const events = data.events.filter(item => item.date === key);
+
+        const classes = [
+            "calendar-day",
+            key === todayKey() ? "today" : "",
+            key === selectedDate ? "selected" : "",
+            events.length ? "has-events" : ""
+        ].filter(Boolean).join(" ");
+
+        html += `
+            <button type="button" class="${classes}"
+                data-calendar-date="${key}">
+                <span>${day}</span>
+                ${events.length
+                    ? `<small>${events.length} event${events.length > 1 ? "s" : ""}</small>`
+                    : ""}
+            </button>
+        `;
+    }
+
+    grid.innerHTML = html;
+    renderSelectedDateEvents();
+}
+
+function renderSelectedDateEvents() {
+    const container = getElement(
+        "selected-date-events",
+        "calendar-events",
+        "selected-events"
+    );
+
+    setText("selected-date-heading", formatDate(selectedDate));
+
+    if (!container) return;
+
+    const events = data.events.filter(item => item.date === selectedDate);
+
+    if (!events.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <p>No plans for this day yet.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = events.map(item => `
+        <article class="calendar-event pixel-panel">
+            <div>
+                <strong>${escapeHTML(item.title)}</strong>
+                <p>${escapeHTML(item.description || "")}</p>
+                <small>${escapeHTML(item.time || "All day")}</small>
+            </div>
+            <div class="event-actions">
+                <button type="button" data-event-edit="${escapeHTML(item.id)}">
+                    Edit
+                </button>
+                <button type="button" data-event-delete="${escapeHTML(item.id)}">
+                    Delete
+                </button>
+            </div>
+        </article>
+    `).join("");
+}
+
+function openEventEditor(eventId = null) {
+    editingEventId = eventId;
+
+    const eventItem = eventId
+        ? data.events.find(item => item.id === eventId)
+        : null;
+
+    const form = getElement("calendar-form");
+    const modal = getModal("calendar-modal");
+
+    if (!form || !modal) {
+        showToast("Calendar editor could not be found.");
+        return;
+    }
+
+    form.reset();
+
+    const id = getElement("calendar-event-id", "event-id");
+    const title = getElement("calendar-event-title", "event-title");
+    const description = getElement(
+        "calendar-event-description",
+        "event-description"
+    );
+    const date = getElement("calendar-event-date", "event-date");
+    const time = getElement("calendar-event-time", "event-time");
+
+    if (id) id.value = eventItem?.id || "";
+    if (title) title.value = eventItem?.title || "";
+    if (description) description.value = eventItem?.description || "";
+    if (date) date.value = eventItem?.date || selectedDate;
+    if (time) time.value = eventItem?.time || "";
+
+    openModal(modal);
+}
+
+function saveEvent(event) {
+    event.preventDefault();
+
+    const title = getElement("calendar-event-title", "event-title");
+    const description = getElement(
+        "calendar-event-description",
+        "event-description"
+    );
+    const date = getElement("calendar-event-date", "event-date");
+    const time = getElement("calendar-event-time", "event-time");
+
+    if (!title?.value.trim() || !date?.value) {
+        showToast("Please enter an event title and date.");
+        return;
+    }
+
+    const existing = data.events.find(item => item.id === editingEventId);
+
+    const details = {
+        title: title.value.trim(),
+        description: description?.value.trim() || "",
+        date: date.value,
+        time: time?.value || ""
+    };
+
+    if (existing) {
+        Object.assign(existing, details);
+    } else {
+        data.events.push({ id: makeId(), ...details });
+    }
+
+    selectedDate = details.date;
+    calendarDate = new Date(`${selectedDate}T12:00:00`);
+
+    saveData();
+    closeModal(getModal("calendar-modal"));
+    renderCalendar();
+    renderHome();
+    showToast(existing ? "Event updated!" : "Event added!");
+}
+
+function deleteEvent(eventId) {
+    data.events = data.events.filter(item => item.id !== eventId);
+    saveData();
+    renderCalendar();
+    renderHome();
+    showToast("Event deleted.");
+}
+
+getElement("prev-month")?.addEventListener("click", () => {
+    calendarDate.setDate(1);
+    calendarDate.setMonth(calendarDate.getMonth() - 1);
+    renderCalendar();
+});
+
+getElement("next-month")?.addEventListener("click", () => {
+    calendarDate.setDate(1);
+    calendarDate.setMonth(calendarDate.getMonth() + 1);
+    renderCalendar();
+});
+
+document.addEventListener("click", event => {
+    const dateButton = event.target.closest("[data-calendar-date]");
+    const editButton = event.target.closest("[data-event-edit]");
+    const deleteButton = event.target.closest("[data-event-delete]");
+
+    if (dateButton) {
+        selectedDate = dateButton.dataset.calendarDate;
+        renderCalendar();
+    }
+
+    if (editButton) {
+        openEventEditor(editButton.dataset.eventEdit);
+    }
+
+    if (deleteButton && confirm("Delete this event?")) {
+        deleteEvent(deleteButton.dataset.eventDelete);
+    }
+
+    if (
+        event.target.closest("#add-event-btn") ||
+        event.target.closest("[data-create='event']")
+    ) {
+        openEventEditor();
+    }
+});
+
+document.addEventListener("submit", event => {
+    if (event.target.id === "calendar-form") saveEvent(event);
+});
+
+/* ---------------------------------------------------------
+   STUDY HUB — COURSES
+--------------------------------------------------------- */
+
+let editingCourseId = null;
+let activeCourseFilter = "all";
+
+function renderCourses() {
+    const grid = getElement("courses-grid");
+    const courses = data.courses;
+
+    setText("course-count", courses.length);
+    setText("course-count-home", courses.length);
+
+    if (!grid) return;
+
+    if (!courses.length) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">📚</div>
+                <h3>Your study shelf is waiting</h3>
+                <p>Add a subject to start organizing your lessons.</p>
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = courses.map(course => {
+        const lessonCount = data.lessons.filter(
+            lesson => lesson.courseId === course.id
+        ).length;
+
+        const completedCount = data.lessons.filter(
+            lesson => lesson.courseId === course.id &&
+                data.completedLessons.includes(lesson.id)
+        ).length;
+
+        return `
+            <article class="course-card pixel-panel">
+                <h3>${escapeHTML(course.name)}</h3>
+                <p>${escapeHTML(course.description || "Your study subject")}</p>
+                <small>${lessonCount} lessons · ${completedCount} completed</small>
+                <div class="course-actions">
+                    <button type="button" data-course-view="${escapeHTML(course.id)}">
+                        View lessons
+                    </button>
+                    <button type="button" data-course-edit="${escapeHTML(course.id)}">
+                        Edit
+                    </button>
+                    <button type="button" data-course-delete="${escapeHTML(course.id)}">
+                        Delete
+                    </button>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+function openCourseEditor(courseId = null) {
+    editingCourseId = courseId;
+
+    const course = courseId
+        ? data.courses.find(item => item.id === courseId)
+        : null;
+
+    const form = getElement("course-form");
+    const modal = getModal("course-modal");
+
+    if (!form || !modal) {
+        showToast("Course editor could not be found.");
+        return;
+    }
+
+    form.reset();
+
+    const name = getElement("course-name");
+    const description = getElement("course-description");
+
+    if (name) name.value = course?.name || "";
+    if (description) description.value = course?.description || "";
+
+    openModal(modal);
+}
+
+function saveCourse(event) {
+    event.preventDefault();
+
+    const name = getElement("course-name");
+    const description = getElement("course-description");
+
+    if (!name?.value.trim()) {
+        showToast("Give your subject a name first!");
+        return;
+    }
+
+    const existing = data.courses.find(item => item.id === editingCourseId);
+
+    if (existing) {
+        existing.name = name.value.trim();
+        existing.description = description?.value.trim() || "";
+    } else {
+        data.courses.push({
+            id: makeId(),
+            name: name.value.trim(),
+            description: description?.value.trim() || "",
+            createdAt: Date.now()
+        });
+    }
+
+    saveData();
+    closeModal(getModal("course-modal"));
+    renderStudyHub();
+    renderHome();
+    showToast(existing ? "Subject updated!" : "Subject added!");
+    checkAchievements();
+}
+
+function deleteCourse(courseId) {
+    const course = data.courses.find(item => item.id === courseId);
+    if (!course) return;
+
+    data.courses = data.courses.filter(item => item.id !== courseId);
+
+    const lessonIds = data.lessons
+        .filter(item => item.courseId === courseId)
+        .map(item => item.id);
+
+    data.lessons = data.lessons.filter(
+        item => item.courseId !== courseId
+    );
+
+    data.completedLessons = data.completedLessons.filter(
+        id => !lessonIds.includes(id)
+    );
+
+    saveData();
+    renderStudyHub();
+    renderHome();
+    showToast("Subject and its lessons deleted.");
+}
+
+/* ---------------------------------------------------------
+   STUDY HUB — LESSONS
+--------------------------------------------------------- */
+
+let editingLessonId = null;
+
+function renderLessons(courseId = activeCourseFilter) {
+    const container = getElement("lessons-grid", "lessons-list");
+    const lessons = data.lessons.filter(lesson =>
+        courseId === "all" || lesson.courseId === courseId
+    );
+
+    setText("lesson-count", lessons.length);
+
+    if (!container) return;
+
+    if (!lessons.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <p>No lessons here yet. Add one to begin!</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = lessons.map(lesson => {
+        const completed = data.completedLessons.includes(lesson.id);
+
+        const course = data.courses.find(
+            item => item.id === lesson.courseId
+        );
+
+        return `
+            <article class="lesson-card pixel-panel">
+                <div>
+                    <h3>${escapeHTML(lesson.title)}</h3>
+                    <small>${escapeHTML(course?.name || "Unknown subject")}</small>
+                    <p>${escapeHTML((lesson.content || "").slice(0, 150))}</p>
+                </div>
+                <div class="lesson-actions">
+                    <button type="button" data-lesson-open="${escapeHTML(lesson.id)}">
+                        Study
+                    </button>
+                    <button type="button" data-lesson-edit="${escapeHTML(lesson.id)}">
+                        Edit
+                    </button>
+                    <button type="button" data-lesson-complete="${escapeHTML(lesson.id)}">
+                        ${completed ? "Completed ✓" : "Mark complete"}
+                    </button>
+                    <button type="button" data-lesson-delete="${escapeHTML(lesson.id)}">
+                        Delete
+                    </button>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+function openLessonEditor(lessonId = null) {
+    editingLessonId = lessonId;
+
+    const lesson = lessonId
+        ? data.lessons.find(item => item.id === lessonId)
+        : null;
+
+    const form = getElement("lesson-form");
+    const modal = getModal("lesson-modal");
+
+    if (!form || !modal) {
+        showToast("Lesson editor could not be found.");
+        return;
+    }
+
+    form.reset();
+
+    const title = getElement("lesson-title");
+    const content = getElement("lesson-content");
+    const courseSelect = getElement("lesson-course");
+
+    if (title) title.value = lesson?.title || "";
+    if (content) content.value = lesson?.content || "";
+
+    if (courseSelect) {
+        courseSelect.innerHTML = data.courses.map(course => `
+            <option value="${escapeHTML(course.id)}">
+                ${escapeHTML(course.name)}
+            </option>
+        `).join("");
+
+        courseSelect.value = lesson?.courseId || data.courses[0]?.id || "";
+    }
+
+    openModal(modal);
+}
+
+function saveLesson(event) {
+    event.preventDefault();
+
+    const title = getElement("lesson-title");
+    const content = getElement("lesson-content");
+    const course = getElement("lesson-course");
+
+    if (!title?.value.trim() || !course?.value) {
+        showToast("Add a lesson title and choose a subject.");
+        return;
+    }
+
+    const existing = data.lessons.find(
+        item => item.id === editingLessonId
+    );
+
+    const details = {
+        title: title.value.trim(),
+        content: content?.value.trim() || "",
+        courseId: course.value
+    };
+
+    if (existing) {
+        Object.assign(existing, details);
+    } else {
+        data.lessons.push({ id: makeId(), ...details });
+    }
+
+    saveData();
+    closeModal(getModal("lesson-modal"));
+    renderStudyHub();
+    showToast(existing ? "Lesson updated!" : "Lesson saved!");
+}
+
+function completeLesson(lessonId) {
+    const lesson = data.lessons.find(item => item.id === lessonId);
+    if (!lesson) return;
+
+    if (data.completedLessons.includes(lessonId)) {
+        showToast("This lesson is already completed!");
+        return;
+    }
+
+    data.completedLessons.push(lessonId);
+
+    const rewardKey = `lesson:${lessonId}`;
+
+    if (!data.rewardsClaimed.includes(rewardKey)) {
+        data.rewardsClaimed.push(rewardKey);
+        addXP(10, "Lesson completed!");
+    }
+
+    saveData();
+    renderStudyHub();
+    renderGame();
+    showToast("Lesson completed! +10 XP");
+}
+
+function deleteLesson(lessonId) {
+    data.lessons = data.lessons.filter(item => item.id !== lessonId);
+    data.completedLessons = data.completedLessons.filter(
+        id => id !== lessonId
+    );
+
+    saveData();
+    renderStudyHub();
+    showToast("Lesson deleted.");
+}
+
+/* ---------------------------------------------------------
+   STUDY HUB — MAIN RENDER
+--------------------------------------------------------- */
+
+function renderFlashcardPreview() {
+    const count = data.lessons.length;
+    setText("flashcard-count", count);
+
+    const preview = getElement("flashcard-preview");
+
+    if (preview) {
+        preview.textContent = count
+            ? `${count} lesson${count === 1 ? "" : "s"} ready for review`
+            : "Add lessons to create your flashcard collection.";
+    }
+}
+
+function renderStudyHub() {
+    renderCourses();
+    renderLessons();
+    renderFlashcardPreview();
+
+    setText("course-count", data.courses.length);
+    setText("lesson-count", data.lessons.length);
+}
+
+function openLesson(lessonId) {
+    const lesson = data.lessons.find(item => item.id === lessonId);
+    if (!lesson) return;
+
+    showView("study");
+    openQuizForLesson(lesson);
+}
+
+/* ---------------------------------------------------------
+   QUIZ
+--------------------------------------------------------- */
+
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswers = [];
+
+function parseQuizQuestions(lessons) {
+    const questions = [];
+
+    lessons.forEach(lesson => {
+        const blocks = (lesson.content || "")
+            .split(/\n\s*\n/)
+            .map(block => block.trim())
+            .filter(Boolean);
+
+        blocks.forEach(block => {
+            const question = block.match(/(?:Q|Question)\s*:\s*(.+)/i);
+            const answer = block.match(/(?:A|Answer)\s*:\s*(.+)/i);
+
+            if (question && answer) {
+                questions.push({
+                    question: question[1].trim(),
+                    answer: answer[1].trim(),
+                    lessonId: lesson.id
+                });
+            }
+        });
+    });
+
+    return questions;
+}
+
+function openQuizForLesson(lesson) {
+    quizQuestions = parseQuizQuestions([lesson]);
+    quizIndex = 0;
+    quizScore = 0;
+    quizAnswers = [];
+
+    openModal(getModal("quiz-modal"));
+
+    if (!quizQuestions.length) {
+        setHTML("quiz-content", `
+            <div class="empty-state">
+                <h3>No quiz questions found</h3>
+                <p>Add questions to your lesson using this format:</p>
+                <p><strong>Q:</strong> Your question?</p>
+                <p><strong>A:</strong> Your answer.</p>
+                <button type="button" id="quiz-close-empty">Close</button>
+            </div>
+        `);
+        return;
+    }
+
+    renderQuizQuestion();
+}
+
+function startQuiz() {
+    quizQuestions = parseQuizQuestions(data.lessons);
+    quizIndex = 0;
+    quizScore = 0;
+    quizAnswers = [];
+
+    if (!quizQuestions.length) {
+        showToast("Add Q: and A: pairs to your lesson content first.");
+        return;
+    }
+
+    openModal(getModal("quiz-modal"));
+    renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+    const container = getElement("quiz-content");
+    if (!container) return;
+
+    if (quizIndex >= quizQuestions.length) {
+        renderQuizResult();
+        return;
+    }
+
+    const item = quizQuestions[quizIndex];
+
+    container.innerHTML = `
+        <div class="quiz-progress">
+            Question ${quizIndex + 1} of ${quizQuestions.length}
+        </div>
+        <h3>${escapeHTML(item.question)}</h3>
+        <form id="quiz-answer-form">
+            <input id="quiz-answer-input"
+                type="text"
+                placeholder="Type your answer..."
+                autocomplete="off"
+                required>
+            <button type="submit">Check answer</button>
+        </form>
+        <p id="quiz-feedback"></p>
+    `;
+
+    getElement("quiz-answer-input")?.focus();
+}
+
+function normalizeAnswer(value) {
+    return String(value || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[.,!?;:]/g, "")
+        .replace(/\s+/g, " ");
+}
+
+function submitQuizAnswer(event) {
+    event.preventDefault();
+
+    const input = getElement("quiz-answer-input");
+    const item = quizQuestions[quizIndex];
+
+    if (!input || !item) return;
+
+    const correct = normalizeAnswer(input.value) ===
+        normalizeAnswer(item.answer);
+
+    if (correct) quizScore++;
+
+    quizAnswers.push({
+        question: item.question,
+        correct,
+        answer: item.answer
+    });
+
+    const container = getElement("quiz-content");
+
+    if (container) {
+        container.innerHTML = `
+            <div class="quiz-feedback ${correct ? "correct" : "incorrect"}">
+                <h3>${correct ? "Correct! ✨" : "Not quite yet."}</h3>
+                <p>Answer: ${escapeHTML(item.answer)}</p>
+                <button type="button" id="quiz-next-btn">
+                    ${quizIndex === quizQuestions.length - 1
+                        ? "See results"
+                        : "Next question"}
+                </button>
+            </div>
+        `;
+    }
+
+    if (correct) setBunnyPose("happy", "You got it!");
+}
+
+function renderQuizResult() {
+    const container = getElement("quiz-content");
+    if (!container) return;
+
+    const percentage = Math.round(
+        (quizScore / quizQuestions.length) * 100
+    );
+
+    const rewardKey = `quiz:${quizQuestions
+        .map(item => item.lessonId)
+        .sort()
+        .join("-")}`;
+
+    let reward = 0;
+
+    if (
+        percentage === 100 &&
+        !data.rewardsClaimed.includes(rewardKey)
+    ) {
+        data.rewardsClaimed.push(rewardKey);
+        reward = 15;
+        addXP(reward, "Perfect quiz!");
+    }
+
+    saveData();
+
+    container.innerHTML = `
+        <div class="quiz-result">
+            <h2>Quiz complete!</h2>
+            <div class="quiz-score">${quizScore}/${quizQuestions.length}</div>
+            <p>${percentage}% correct</p>
+            <p>${reward ? "+15 XP earned!" : "Keep practicing!"}</p>
+            <button type="button" id="quiz-restart-btn">Try again</button>
+            <button type="button" id="quiz-close-btn">Close</button>
+        </div>
+    `;
+}
+
+/* ---------------------------------------------------------
+   FLASHCARDS
+--------------------------------------------------------- */
+
+let flashcards = [];
+let flashcardIndex = 0;
+let flashcardRevealed = false;
+
+function startFlashcards() {
+    flashcards = data.lessons
+        .filter(lesson => lesson.content?.trim())
+        .map(lesson => ({
+            title: lesson.title,
+            content: lesson.content,
+            courseId: lesson.courseId
+        }));
+
+    if (!flashcards.length) {
+        showToast("Add some lesson content to make flashcards!");
+        return;
+    }
+
+    flashcardIndex = 0;
+    flashcardRevealed = false;
+
+    openModal(getModal("flashcards-modal"));
+    renderFlashcard();
+}
+
+function renderFlashcard() {
+    const container = getElement("flashcards-content");
+    if (!container) return;
+
+    const card = flashcards[flashcardIndex];
+    if (!card) return;
+
+    container.innerHTML = `
+        <div class="flashcard">
+            <small>Card ${flashcardIndex + 1} of ${flashcards.length}</small>
+            <h3>${escapeHTML(card.title)}</h3>
+            <div class="flashcard-answer">
+                ${flashcardRevealed
+                    ? escapeHTML(card.content)
+                    : "Think about what you remember..."}
+            </div>
+            <button type="button" id="flashcard-reveal-btn">
+                ${flashcardRevealed ? "Hide answer" : "Reveal answer"}
+            </button>
+            <div class="flashcard-navigation">
+                <button type="button" id="flashcard-prev-btn">Previous</button>
+                <button type="button" id="flashcard-next-btn">Next</button>
+            </div>
+        </div>
+    `;
+}
+
+/* ---------------------------------------------------------
+   KNOWLEDGE JOURNAL
+--------------------------------------------------------- */
+
+function renderJournal() {
+    const container = getElement("journal-history");
+    if (!container) return;
+
+    const entries = [...data.journal].reverse();
+
+    if (!entries.length) {
+        container.innerHTML = "<p>Your reflections will appear here.</p>";
+        return;
+    }
+
+    container.innerHTML = entries.map(entry => `
+        <article class="journal-entry">
+            <small>${formatDate(entry.date)}</small>
+            <p>${escapeHTML(entry.text)}</p>
+        </article>
+    `).join("");
+}
+
+function saveJournalEntry() {
+    const textarea = getElement("journal-entry");
+    const text = textarea?.value.trim() || "";
+
+    if (text.length < 15) {
+        showToast("Write a little more about what you learned.");
+        return;
+    }
+
+    const entry = {
+        id: makeId(),
+        date: todayKey(),
+        text,
+        createdAt: Date.now()
+    };
+
+    data.journal.push(entry);
+
+    // One journal XP reward per day to prevent repeated farming.
+    const rewardKey = `journal:${todayKey()}`;
+
+    if (!data.rewardsClaimed.includes(rewardKey)) {
+        data.rewardsClaimed.push(rewardKey);
+        addXP(10, "Reflection saved!");
+    }
+
+    saveData();
+
+    if (textarea) textarea.value = "";
+
+    renderJournal();
+    renderGame();
+    showToast("Reflection saved. Good work!");
+}
+
+/* ---------------------------------------------------------
+   XP AND LEVELS
+--------------------------------------------------------- */
+
+const levels = [
+    { name: "Bunbun", xp: 0 },
+    { name: "Little Learner", xp: 100 },
+    { name: "Curious Bun", xp: 300 },
+    { name: "Wise Bun", xp: 600 },
+    { name: "Dreamkeeper", xp: 1000 }
+];
+
+function getCurrentLevel(xp = data.totalXP) {
+    let current = levels[0];
+
+    for (const level of levels) {
+        if (xp >= level.xp) current = level;
+    }
+
+    return current;
+}
+
+function getNextLevel(xp = data.totalXP) {
+    return levels.find(level => level.xp > xp) || null;
+}
+
+function renderXP() {
+    const xp = data.totalXP;
+    const current = getCurrentLevel(xp);
+    const next = getNextLevel(xp);
+
+    const progress = next
+        ? Math.min(100, ((xp - current.xp) /
+            (next.xp - current.xp)) * 100)
+        : 100;
+
+    [
+        "sidebar-level",
+        "game-level",
+        "home-level"
+    ].forEach(id => setText(id, current.name));
+
+    [
+        "sidebar-xp-text",
+        "game-total-xp",
+        "home-total-xp",
+        "xp-total"
+    ].forEach(id => setText(id, `${xp} XP`));
+
+    [
+        "sidebar-xp-bar",
+        "game-xp-bar",
+        "game-xp-stat",
+        "home-xp-bar"
+    ].forEach(id => {
+        const bar = getElement(id);
+        if (bar) bar.style.width = `${progress}%`;
+    });
+
+    setText(
+        "next-level-text",
+        next
+            ? `${next.xp - xp} XP until ${next.name}`
+            : "You've reached the highest level!"
+    );
+}
+
+function addXP(amount, reason = "XP earned!") {
+    if (!Number.isFinite(amount) || amount <= 0) return;
+
+    data.totalXP += amount;
+    saveData();
+    renderXP();
+    checkAchievements();
+
+    showToast(`+${amount} XP — ${reason}`);
+}
+
+/* ---------------------------------------------------------
+   ACHIEVEMENTS
+--------------------------------------------------------- */
+
+const achievementDefinitions = [
+    {
+        id: "first-note",
+        title: "First Page",
+        description: "Create your first note.",
+        check: () => getActiveNotes().length >= 1
+    },
+    {
+        id: "first-course",
+        title: "New Subject",
+        description: "Add your first course.",
+        check: () => data.courses.length >= 1
+    },
+    {
+        id: "first-lesson",
+        title: "Study Begins",
+        description: "Complete your first lesson.",
+        check: () => data.completedLessons.length >= 1
+    },
+    {
+        id: "first-session",
+        title: "Focus Mode",
+        description: "Complete a focus session.",
+        check: () => data.completedSessions >= 1
+    },
+    {
+        id: "first-reflection",
+        title: "Little Thinker",
+        description: "Write your first reflection.",
+        check: () => data.journal.length >= 1
+    },
+    {
+        id: "xp-100",
+        title: "Growing Knowledge",
+        description: "Earn 100 XP.",
+        check: () => data.totalXP >= 100
+    },
+    {
+        id: "xp-300",
+        title: "Curious Mind",
+        description: "Earn 300 XP.",
+        check: () => data.totalXP >= 300
+    },
+    {
+        id: "xp-600",
+        title: "Wise Learner",
+        description: "Earn 600 XP.",
+        check: () => data.totalXP >= 600
+    }
+];
+
+function checkAchievements() {
+    achievementDefinitions.forEach(achievement => {
+        if (
+            achievement.check() &&
+            !data.achievements.includes(achievement.id)
+        ) {
+            data.achievements.push(achievement.id);
+            showToast(`Achievement unlocked: ${achievement.title}!`);
+        }
+    });
+
+    saveData();
+    renderAchievements();
+}
+
+function renderAchievements() {
+    const container = getElement("achievements-grid");
+    setText("achievement-count", data.achievements.length);
+
+    if (!container) return;
+
+    container.innerHTML = achievementDefinitions.map(achievement => {
+        const unlocked = data.achievements.includes(achievement.id);
+
+        return `
+            <article class="achievement-card ${unlocked ? "unlocked" : "locked"}">
+                <div class="achievement-icon">${unlocked ? "🏆" : "🔒"}</div>
+                <h3>${escapeHTML(achievement.title)}</h3>
+                <p>${escapeHTML(achievement.description)}</p>
+            </article>
+        `;
+    }).join("");
+}
+
+/* ---------------------------------------------------------
+   INVENTORY AND DECORATIONS
+--------------------------------------------------------- */
+
+const shopItems = [
+    {
+        id: "pink-bow",
+        name: "Pink Bow",
+        type: "accessory",
+        cost: 50,
+        icon: "🎀"
+    },
+    {
+        id: "flower-crown",
+        name: "Flower Crown",
+        type: "accessory",
+        cost: 80,
+        icon: "🌸"
+    },
+    {
+        id: "round-glasses",
+        name: "Round Glasses",
+        type: "accessory",
+        cost: 60,
+        icon: "👓"
+    },
+    {
+        id: "little-books",
+        name: "Book Stack",
+        type: "decoration",
+        cost: 100,
+        icon: "📚"
+    },
+    {
+        id: "tiny-plant",
+        name: "Tiny Plant",
+        type: "decoration",
+        cost: 75,
+        icon: "🪴"
+    },
+    {
+        id: "star-lamp",
+        name: "Star Lamp",
+        type: "decoration",
+        cost: 120,
+        icon: "💡"
+    }
+];
+
+let inventoryFilter = "all";
+
+function renderInventory() {
+    setText("xp-balance", `${data.totalXP - data.spentXP} XP to spend`);
+
+    const container = getElement("inventory-grid");
+    if (!container) return;
+
+    const visibleItems = shopItems.filter(item =>
+        inventoryFilter === "all" || item.type === inventoryFilter
+    );
+
+    container.innerHTML = visibleItems.map(item => {
+        const owned = data.inventory.includes(item.id);
+        const equipped = data.equippedDecorations.includes(item.id);
+
+        return `
+            <article class="inventory-card">
+                <div class="inventory-icon">${item.icon}</div>
+                <h3>${escapeHTML(item.name)}</h3>
+                <p>${item.cost} XP</p>
+                ${
+                    owned
+                        ? `<button type="button" data-item-equip="${item.id}">
+                            ${equipped ? "Unequip" : "Equip"}
+                           </button>`
+                        : `<button type="button" data-item-buy="${item.id}">
+                            Buy
+                           </button>`
+                }
+            </article>
+        `;
+    }).join("");
+}
+
+function buyItem(itemId) {
+    const item = shopItems.find(entry => entry.id === itemId);
+    if (!item || data.inventory.includes(itemId)) return;
+
+    if (data.totalXP - data.spentXP < item.cost) {
+        showToast("You need more XP for this item.");
+        return;
+    }
+
+    data.spentXP += item.cost;
+    data.inventory.push(itemId);
+
+    saveData();
+    renderXP();
+    renderInventory();
+    showToast(`${item.name} added to your collection!`);
+}
+
+function toggleEquipItem(itemId) {
+    if (!data.inventory.includes(itemId)) return;
+
+    if (data.equippedDecorations.includes(itemId)) {
+        data.equippedDecorations =
+            data.equippedDecorations.filter(id => id !== itemId);
+    } else {
+        data.equippedDecorations.push(itemId);
+    }
+
+    saveData();
+    renderInventory();
+    renderRoomDecorations();
+}
+
+const accessoryImages = {
+    "pink-bow": "bow",
+    "flower-crown": "flower-crown",
+    "round-glasses": "glasses"
+};
+
+function renderAccessories() {
+    const bunny = getElement("room-bunny-btn");
+    if (!bunny) return;
+
+    Object.entries(accessoryImages).forEach(([itemId, file]) => {
+        let image = getElement(`accessory-${itemId}`);
+
+        if (!image) {
+            image = document.createElement("img");
+            image.id = `accessory-${itemId}`;
+            image.className = `accessory accessory-${file}`;
+            image.src = `assets/objects/${file}.png`;
+            image.alt = "";
+            bunny.appendChild(image);
+        }
+
+        image.hidden = !data.equippedDecorations.includes(itemId);
+    });
+}
+
+/* Day 6AM–6PM, night otherwise */
+function updateRoomMood() {
+    const background = getElement("room-background");
+    if (!background) return;
+
+    const hour = new Date().getHours();
+    const name = hour >= 6 && hour < 18 ? "bedroom-day" : "bedroom-night";
+    const path = `assets/backgrounds/${name}.png`;
+
+    if (background.getAttribute("src") !== path) {
+        background.setAttribute("src", path);
+    }
+}
+
+function renderRoomDecorations() {
+    renderAccessories();
+
+    const layer = getElement("room-decoration-layer");
+    if (!layer) return;
+
+    layer.innerHTML = data.equippedDecorations.map(itemId => {
+        const item = shopItems.find(entry => entry.id === itemId);
+        if (!item || item.type !== "decoration") return "";
+
+        return `<span class="room-decoration" title="${escapeHTML(item.name)}">${item.icon}</span>`;
+    }).join("");
+}
+
+/* ---------------------------------------------------------
+   GAME / PROFILE VIEW
+--------------------------------------------------------- */
+
+function renderGame() {
+    renderXP();
+    renderAchievements();
+    renderInventory();
+    renderJournal();
+
+    setText("game-sessions", data.completedSessions);
+    setText("session-count", data.completedSessions);
+    setText("focus-count", data.completedSessions);
+    setText("game-focus-minutes", data.focusMinutes);
+    setText("game-completed-lessons", data.completedLessons.length);
+}
+
+/* ---------------------------------------------------------
+   HOME DASHBOARD
+--------------------------------------------------------- */
+
+function renderHome() {
+    const activeNotes = getActiveNotes();
+
+    setText("notes-count", activeNotes.length);
+    setText("focus-count", data.completedSessions);
+    setText("course-count-home", data.courses.length);
+
+    renderXP();
+    renderRoomDecorations();
+
+    const container = getElement("home-today-events");
+
+    if (container) {
+        const events = data.events
+            .filter(item => item.date === todayKey())
+            .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+
+        container.innerHTML = events.length
+            ? events.map(item => `
+                <article class="today-event">
+                    <strong>${escapeHTML(item.title)}</strong>
+                    <small>${escapeHTML(item.time || "All day")}</small>
+                </article>
+            `).join("")
+            : "<p>No plans for today. Enjoy your cozy day!</p>";
+    }
+}
+
+/* ---------------------------------------------------------
+   POMODORO TIMER
+--------------------------------------------------------- */
+
+let timerDuration = 25 * 60;
+let timerRemaining = timerDuration;
+let timerDeadline = null;
+let timerInterval = null;
+let timerRunning = false;
+let timerMode = "Focus";
+
+function formatTimer(seconds) {
+    const safe = Math.max(0, Math.floor(seconds));
+    const minutes = Math.floor(safe / 60);
+    const remainingSeconds = safe % 60;
+
+    return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
+function renderTimer() {
+    const timer = getElement("timer");
+    if (timer) timer.textContent = formatTimer(timerRemaining);
+
+    setText("companion-mini-timer", formatTimer(timerRemaining));
+    setText("mini-timer", formatTimer(timerRemaining));
+
+    document.title = timerRunning
+        ? `${formatTimer(timerRemaining)} — Pippin`
+        : "Pippin — Cozy Study Life";
+
+    // Fills the circle as the session goes (used by the CSS --progress variable).
+    if (timer) {
+        const done = timerDuration
+            ? (1 - timerRemaining / timerDuration) * 100
+            : 0;
+        timer.style.setProperty("--progress", `${done}%`);
+    }
+
+    updateTimerButtons();
+}
+
+/* Remember the timer so a refresh doesn't lose it */
+function saveTimer() {
+    try {
+        localStorage.setItem(TIMER_KEY, JSON.stringify({
+            duration: timerDuration,
+            remaining: timerRemaining,
+            deadline: timerDeadline,
+            running: timerRunning,
+            mode: timerMode
+        }));
+    } catch (error) {
+        console.warn("Pippin could not save the timer:", error);
+    }
+}
+
+function highlightMode() {
+    const minutes = { "Focus": 25, "Short Break": 5, "Long Break": 15 }[timerMode];
+
+    $$("[data-mode]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            Number(button.dataset.mode) === minutes
+        );
+    });
+}
+
+function updateTimerButtons() {
+    const start = getElement("start-btn");
+    const pause = getElement("pause-btn");
+    const companionPlay = getElement("companion-play-toggle-btn");
+
+    if (start) start.disabled = timerRunning;
+    if (pause) pause.disabled = !timerRunning;
+
+    if (companionPlay) {
+        companionPlay.textContent = timerRunning ? "Pause" : "Start";
+    }
+
+    let status = "Ready when you are!";
+
+    if (timerRunning) {
+        status = timerMode.includes("Break")
+            ? "Enjoy your break..."
+            : "Focus time is running...";
+    } else if (timerRemaining <= 0) {
+        status = "Time's up!";
+    } else if (timerRemaining < timerDuration) {
+        status = "Paused.";
+    }
+
+    setText("status-text", status);
+}
+
+function setTimerMode(minutes) {
+    const value = Number(minutes);
+    if (!Number.isFinite(value) || value <= 0) return;
+
+    timerMode = value === 25 ? "Focus" :
+        value === 5 ? "Short Break" :
+        value === 15 ? "Long Break" : "Custom";
+
+    timerDuration = value * 60;
+    timerRemaining = timerDuration;
+
+    stopTimerInterval();
+    timerRunning = false;
+    timerDeadline = null;
+
+    renderTimer();
+    highlightMode();
+    saveTimer();
+}
+
+function stopTimerInterval() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+function startTimer() {
+    if (timerRunning) return;
+
+    if (timerRemaining <= 0) timerRemaining = timerDuration;
+
+    timerRunning = true;
+    timerDeadline = Date.now() + timerRemaining * 1000;
+
+    runTimerInterval();
+    saveTimer();
+    renderTimer();
+    if (timerMode === "Long Break") {
+        setBunnyPose("sleeping", "Zzz... nap time.");
+    } else if (timerMode === "Short Break") {
+        setBunnyPose("idle", "Stretch break!");
+    } else {
+        setBunnyPose("studying", "You've got this!");
+    }
+}
+
+function runTimerInterval() {
+    stopTimerInterval();
+
+    timerInterval = setInterval(() => {
+        timerRemaining = Math.max(
+            0,
+            Math.ceil((timerDeadline - Date.now()) / 1000)
+        );
+
+        renderTimer();
+
+        if (timerRemaining <= 0) {
+            finishTimer();
+        }
+    }, 250);
+}
+
+function pauseTimer() {
+    if (!timerRunning) return;
+
+    timerRemaining = Math.max(
+        0,
+        Math.ceil((timerDeadline - Date.now()) / 1000)
+    );
+
+    // The time may already be up if the browser slowed this tab down.
+    if (timerRemaining <= 0) {
+        finishTimer();
+        return;
+    }
+
+    timerRunning = false;
+    timerDeadline = null;
+
+    stopTimerInterval();
+    saveTimer();
+    renderTimer();
+    setBunnyPose("idle", "Taking a little pause?");
+}
+
+function resetTimer() {
+    stopTimerInterval();
+
+    timerRunning = false;
+    timerDeadline = null;
+    timerRemaining = timerDuration;
+
+    saveTimer();
+    renderTimer();
+    setBunnyPose("idle", "Ready for another round!");
+}
+
+function finishTimer() {
+    if (!timerRunning) return;
+
+    stopTimerInterval();
+
+    timerRunning = false;
+    timerDeadline = null;
+    timerRemaining = 0;
+
+    if (timerMode === "Focus" ||
+        (timerMode === "Custom" && timerDuration >= 15 * 60)) {
+        data.completedSessions++;
+        data.focusMinutes += Math.round(timerDuration / 60);
+
+        addXP(15, "Focus session completed!");
+    }
+
+    saveData();
+    saveTimer();
+
+    renderTimer();
+    renderHome();
+    renderGame();
+
+    setBunnyPose("excited", "You did it! Time for a break!");
+    showToast("Timer finished!");
+
+    if ("Notification" in window && Notification.permission === "granted") {
+        try {
+            new Notification("Pippin", {
+                body: "Your timer has finished. Great work!"
+            });
+        } catch (error) {
+            // Some mobile browsers don't allow this kind of notification.
+        }
+    }
+}
+
+function restoreTimer() {
+    let saved = null;
+
+    try {
+        saved = JSON.parse(localStorage.getItem(TIMER_KEY));
+    } catch (error) {
+        console.warn("Pippin could not restore the timer:", error);
+    }
+
+    if (!saved || !(saved.duration > 0)) return;
+
+    timerDuration = saved.duration;
+    timerRemaining = saved.remaining;
+    timerDeadline = saved.deadline;
+    timerRunning = saved.running;
+    timerMode = saved.mode;
+
+    highlightMode();
+
+    if (timerRunning) {
+        timerRemaining = Math.max(
+            0,
+            Math.ceil((timerDeadline - Date.now()) / 1000)
+        );
+
+        if (timerRemaining <= 0) {
+            finishTimer(); // It ended while the page was closed.
+            return;
+        }
+
+        runTimerInterval();
+        setBunnyPose(
+            timerMode === "Long Break" ? "sleeping"
+                : timerMode === "Short Break" ? "idle" : "studying",
+            "Welcome back!"
+        );
+    }
+
+    renderTimer();
+}
+
+function openFocusModal() {
+    openModal(getModal("focus-modal"));
+    renderTimer();
+}
+
+getElement("start-btn")?.addEventListener("click", startTimer);
+getElement("pause-btn")?.addEventListener("click", pauseTimer);
+getElement("reset-btn")?.addEventListener("click", resetTimer);
+
+document.addEventListener("click", event => {
+    const modeButton = event.target.closest("[data-mode]");
+
+    if (modeButton && (!timerRunning ||
+        confirm("Stop the running timer and switch?"))) {
+        setTimerMode(modeButton.dataset.mode);
+    }
+
+    if (event.target.closest("#save-time-btn")) {
+        const hours = Number(getElement("input-hours")?.value || 0);
+        const minutes = Number(getElement("input-minutes")?.value || 0);
+        const seconds = Number(getElement("input-seconds")?.value || 0);
+
+        const total = hours * 3600 + minutes * 60 + seconds;
+
+        if (total <= 0 || total > 24 * 3600) {
+            showToast("Choose a timer between 1 second and 24 hours.");
+            return;
+        }
+
+        stopTimerInterval();
+        timerRunning = false;
+        timerDeadline = null;
+        timerMode = "Custom";
+        timerDuration = total;
+        timerRemaining = total;
+
+        highlightMode();
+        saveTimer();
+        renderTimer();
+        showToast("Custom timer set!");
+    }
+});
+
+/* ---------------------------------------------------------
+   FLOATING COMPANION
+--------------------------------------------------------- */
+
+const companion = getElement("pippin-floating-companion");
+const companionLauncher = getElement("companion-launcher");
+
+function openCompanion() {
+    if (!companion) return;
+
+    companion.hidden = false;
+    companion.classList.remove("hidden", "minimized");
+
+    if (companionLauncher) companionLauncher.hidden = true;
+
+    renderTimer();
+}
+
+function closeCompanion() {
+    if (companion) {
+        companion.hidden = true;
+        companion.classList.remove("minimized");
+    }
+
+    if (companionLauncher) companionLauncher.hidden = false;
+}
+
+function minimizeCompanion() {
+    if (!companion) return;
+    companion.classList.toggle("minimized");
+}
+
+getElement("open-companion-btn")?.addEventListener(
+    "click",
+    openCompanion
+);
+
+getElement("companion-launcher")?.addEventListener(
+    "click",
+    openCompanion
+);
+
+getElement("companion-close-btn")?.addEventListener(
+    "click",
+    closeCompanion
+);
+
+getElement("companion-minimize-btn")?.addEventListener(
+    "click",
+    minimizeCompanion
+);
+
+getElement("companion-play-toggle-btn")?.addEventListener("click", () => {
+    timerRunning ? pauseTimer() : startTimer();
+});
+
+getElement("companion-reset-btn")?.addEventListener(
+    "click",
+    resetTimer
+);
+
+/* Companion drag and lock */
+
+let companionLocked = false;
+let draggingCompanion = false;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+
+const lockButton = getElement("companion-lock-btn");
+const dragHandle = getElement("companion-drag-handle");
+
+lockButton?.addEventListener("click", () => {
+    companionLocked = !companionLocked;
+    lockButton.classList.toggle("active", companionLocked);
+    lockButton.textContent = companionLocked ? "Unlock" : "Lock";
+    showToast(companionLocked ? "Companion locked." : "Companion unlocked.");
+});
+
+dragHandle?.addEventListener("pointerdown", event => {
+    if (!companion || companionLocked) return;
+    if (event.target.closest("button")) return;
+
+    draggingCompanion = true;
+
+    const rect = companion.getBoundingClientRect();
+    dragOffsetX = event.clientX - rect.left;
+    dragOffsetY = event.clientY - rect.top;
+
+    dragHandle.setPointerCapture(event.pointerId);
+});
+
+dragHandle?.addEventListener("pointermove", event => {
+    if (!draggingCompanion || !companion) return;
+
+    const maxX = window.innerWidth - companion.offsetWidth;
+    const maxY = window.innerHeight - companion.offsetHeight;
+
+    const x = Math.max(0, Math.min(
+        event.clientX - dragOffsetX,
+        maxX
+    ));
+
+    const y = Math.max(0, Math.min(
+        event.clientY - dragOffsetY,
+        maxY
+    ));
+
+    companion.style.left = `${x}px`;
+    companion.style.top = `${y}px`;
+    companion.style.right = "auto";
+    companion.style.bottom = "auto";
+});
+
+dragHandle?.addEventListener("pointerup", () => {
+    draggingCompanion = false;
+});
+
+dragHandle?.addEventListener("pointercancel", () => {
+    draggingCompanion = false;
+});
+
+/* Companion resizing */
+
+const resizeHandle = getElement("companion-resize-handle");
+
+let resizingCompanion = false;
+let resizeStartX = 0;
+let resizeStartY = 0;
+let resizeStartWidth = 0;
+let resizeStartHeight = 0;
+
+resizeHandle?.addEventListener("pointerdown", event => {
+    if (!companion) return;
+
+    resizingCompanion = true;
+
+    const rect = companion.getBoundingClientRect();
+
+    resizeStartX = event.clientX;
+    resizeStartY = event.clientY;
+    resizeStartWidth = rect.width;
+    resizeStartHeight = rect.height;
+
+    resizeHandle.setPointerCapture(event.pointerId);
+});
+
+resizeHandle?.addEventListener("pointermove", event => {
+    if (!resizingCompanion || !companion) return;
+
+    const width = Math.max(
+        220,
+        Math.min(600, resizeStartWidth + event.clientX - resizeStartX)
+    );
+
+    const height = Math.max(
+        180,
+        Math.min(700, resizeStartHeight + event.clientY - resizeStartY)
+    );
+
+    companion.style.width = `${width}px`;
+    companion.style.height = `${height}px`;
+});
+
+resizeHandle?.addEventListener("pointerup", () => {
+    resizingCompanion = false;
+});
+
+resizeHandle?.addEventListener("pointercancel", () => {
+    resizingCompanion = false;
+});
+
+/* ---------------------------------------------------------
+   MODAL CLOSE BUTTONS
+--------------------------------------------------------- */
+
+document.addEventListener("click", event => {
+    const closeButton = event.target.closest(
+        "[data-close-modal], .modal-close, .close-modal"
+    );
+
+    if (closeButton) {
+        const targetId = closeButton.dataset.closeModal;
+        const modal = targetId
+            ? getModal(targetId)
+            : closeButton.closest(".modal");
+
+        closeModal(modal);
+    }
+
+    if (event.target.classList.contains("modal")) {
+        closeModal(event.target);
+    }
+});
+
+getElement("item-cancel-btn")?.addEventListener("click", () => {
+    closeModal(getModal("item-modal"));
+});
+
+getElement("calendar-cancel-btn")?.addEventListener("click", () => {
+    closeModal(getModal("calendar-modal"));
+});
+
+getElement("course-cancel-btn")?.addEventListener("click", () => {
+    closeModal(getModal("course-modal"));
+});
+
+getElement("lesson-cancel-btn")?.addEventListener("click", () => {
+    closeModal(getModal("lesson-modal"));
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        $$(".modal.active, .modal.show").forEach(closeModal);
+    }
+});
+
+/* ---------------------------------------------------------
+   STUDY HUB BUTTONS AND DELEGATED ACTIONS
+--------------------------------------------------------- */
+
+getElement("add-course-btn")?.addEventListener(
+    "click",
+    () => openCourseEditor()
+);
+
+document.addEventListener("click", event => {
+    const courseView = event.target.closest("[data-course-view]");
+    const courseEdit = event.target.closest("[data-course-edit]");
+    const courseDelete = event.target.closest("[data-course-delete]");
+
+    const lessonOpen = event.target.closest("[data-lesson-open]");
+    const lessonEdit = event.target.closest("[data-lesson-edit]");
+    const lessonComplete = event.target.closest("[data-lesson-complete]");
+    const lessonDelete = event.target.closest("[data-lesson-delete]");
+
+    if (courseView) {
+        activeCourseFilter = courseView.dataset.courseView;
+        renderLessons(activeCourseFilter);
+
+        const lessonSection = getElement("lessons-grid", "lessons-list");
+        lessonSection?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    if (courseEdit) openCourseEditor(courseEdit.dataset.courseEdit);
+
+    if (
+        courseDelete &&
+        confirm("Delete this subject and all its lessons?")
+    ) {
+        deleteCourse(courseDelete.dataset.courseDelete);
+    }
+
+    if (lessonOpen) openLesson(lessonOpen.dataset.lessonOpen);
+    if (lessonEdit) openLessonEditor(lessonEdit.dataset.lessonEdit);
+
+    if (lessonComplete) {
+        completeLesson(lessonComplete.dataset.lessonComplete);
+    }
+
+    if (
+        lessonDelete &&
+        confirm("Delete this lesson?")
+    ) {
+        deleteLesson(lessonDelete.dataset.lessonDelete);
+    }
+
+    if (event.target.closest("#add-lesson-btn")) {
+        if (!data.courses.length) {
+            showToast("Create a subject before adding a lesson.");
+        } else {
+            openLessonEditor();
+        }
+    }
+
+    if (event.target.closest("#quiz-tool-btn")) startQuiz();
+    if (event.target.closest("#flashcards-tool-btn")) startFlashcards();
+
+    if (event.target.closest("#journal-tool-btn")) {
+        openModal(getModal("journal-modal"));
+        renderJournal();
+    }
+});
+
+document.addEventListener("submit", event => {
+    if (event.target.id === "course-form") saveCourse(event);
+    if (event.target.id === "lesson-form") saveLesson(event);
+    if (event.target.id === "quiz-answer-form") submitQuizAnswer(event);
+});
+
+getElement("save-journal")?.addEventListener(
+    "click",
+    saveJournalEntry
+);
+
+/* ---------------------------------------------------------
+   QUIZ AND FLASHCARD BUTTONS
+--------------------------------------------------------- */
+
+document.addEventListener("click", event => {
+    if (event.target.closest("#quiz-next-btn")) {
+        quizIndex++;
+        renderQuizQuestion();
+    }
+
+    if (event.target.closest("#quiz-restart-btn")) {
+        quizIndex = 0;
+        quizScore = 0;
+        quizAnswers = [];
+        renderQuizQuestion();
+    }
+
+    if (
+        event.target.closest("#quiz-close-btn") ||
+        event.target.closest("#quiz-close-empty")
+    ) {
+        closeModal(getModal("quiz-modal"));
+    }
+
+    if (event.target.closest("#flashcard-reveal-btn")) {
+        flashcardRevealed = !flashcardRevealed;
+        renderFlashcard();
+    }
+
+    if (event.target.closest("#flashcard-next-btn")) {
+        flashcardIndex = (flashcardIndex + 1) % flashcards.length;
+        flashcardRevealed = false;
+        renderFlashcard();
+    }
+
+    if (event.target.closest("#flashcard-prev-btn")) {
+        flashcardIndex =
+            (flashcardIndex - 1 + flashcards.length) % flashcards.length;
+
+        flashcardRevealed = false;
+        renderFlashcard();
+    }
+});
+
+/* ---------------------------------------------------------
+   INVENTORY BUTTONS AND TABS
+--------------------------------------------------------- */
+
+document.addEventListener("click", event => {
+    const buy = event.target.closest("[data-item-buy]");
+    const equip = event.target.closest("[data-item-equip]");
+    const tab = event.target.closest("[data-inventory-tab]");
+
+    if (buy) buyItem(buy.dataset.itemBuy);
+    if (equip) toggleEquipItem(equip.dataset.itemEquip);
+
+    if (tab) {
+        const value = tab.dataset.inventoryTab;
+
+        inventoryFilter = value === "accessories"
+            ? "accessory"
+            : value === "decorations"
+                ? "decoration"
+                : "all";
+
+        $$("[data-inventory-tab]").forEach(button => {
+            button.classList.toggle("active", button === tab);
+        });
+
+        renderInventory();
+    }
+});
+
+/* ---------------------------------------------------------
+   NOTIFICATION PERMISSION
+--------------------------------------------------------- */
+
+function requestNotificationPermission() {
+    if (!("Notification" in window)) return;
+
+    if (Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+    }
+}
+
+/* ---------------------------------------------------------
+   QUICK ACTIONS
+--------------------------------------------------------- */
+
+document.addEventListener("click", event => {
+    if (event.target.closest('[data-create="lesson"]')) {
+        if (!data.courses.length) {
+            showToast("Create a subject first!");
+        } else {
+            openLessonEditor();
+        }
+    }
+
+    if (event.target.closest("#room-bunny-btn")) {
+        setBunnyPose("happy", "Hehe, that tickles!");
+    }
+
+    if (event.target.closest("#request-notification-btn")) {
+        requestNotificationPermission();
+    }
+
+    if (event.target.closest("#return-home-btn")) {
+        showView("home");
+    }
+});
+
+/* ---------------------------------------------------------
+   KEYBOARD SHORTCUTS
+--------------------------------------------------------- */
+
+document.addEventListener("keydown", event => {
+    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(
+        document.activeElement?.tagName
+    );
+
+    if (typing || event.ctrlKey || event.metaKey || event.altKey) return;
+
+    if (event.key.toLowerCase() === "n") {
+        openNoteEditor();
+    }
+
+    if (event.key.toLowerCase() === "f") {
+        openFocusModal();
+    }
+});
+
+/* ---------------------------------------------------------
+   DAILY RESET / DATA NORMALIZATION
+--------------------------------------------------------- */
+
+if (data.focusDate !== todayKey()) {
+    data.focusDate = todayKey();
+    saveData();
+}
+
+/* ---------------------------------------------------------
+   INITIALIZATION
+--------------------------------------------------------- */
+
+function initializePippin() {
+    renderXP();
+    renderHome();
+    renderNotes();
+    renderCalendar();
+    renderStudyHub();
+    renderGame();
+    renderTimer();
+
+    checkAchievements();
+
+    // Make the home view the initial visible screen.
+    showView("home");
+    setBunnyPose("waving", "Welcome back!");
+    updateRoomMood();
+    setInterval(updateRoomMood, 60000);
+    restoreTimer();
+
+    console.log("🐰 Pippin is ready!");
+}
+
+
+</script>
+<script>
+/* ===== Pippin pixel art: everything is drawn here, on one shared pixel grid ===== */
+const INK = "#4a3228";
+const C = { cream:"#fff8ee", white:"#ffffff", pink:"#f7b6c8", rose:"#e8839f", lav:"#cbb8f0", plum:"#9d86cf", matcha:"#a9d18e", leaf:"#7fae6a",
+    butter:"#ffe58f", sky:"#a8dcf5", honey:"#d99a5b", wood:"#b8763f", dark:"#8f5731", night:"#2e2a5c" };
+
+let tint = false; // true at night: furniture colours turn cooler and darker
+function shade(hex) {
+    if (!tint) return hex;
+    const n = parseInt(hex.slice(1), 16);
+    const mix = [(n >> 16) * .66, ((n >> 8) & 255) * .62, (n & 255) * .8].map(v => Math.round(v).toString(16).padStart(2, "0"));
+    return "#" + mix.join("");
+}
+
+function sprite(w, h, draw, canvas = document.createElement("canvas")) {
+    canvas.width = w; canvas.height = h;
+    const g = canvas.getContext("2d");
+    g.clearRect(0, 0, w, h);
+    const R = (x, y, rw, rh, c) => { g.fillStyle = shade(c); g.fillRect(x, y, rw, rh); };
+    /* outlined box with a darker bottom band (flat two-tone shading) */
+    const B = (x, y, bw, bh, c, low) => { R(x, y, bw, bh, INK); R(x + 1, y + 1, bw - 2, bh - 2, c); if (low) R(x + 1, y + bh - 3, bw - 2, 2, low); };
+    const D = (x, y, dw, dh, c) => { for (let j = 0; j < dh; j++) for (let i = (j % 2); i < dw; i += 2) R(x + i, y + j, 1, 1, c); };
+    /* outlined pixel ellipse */
+    const E = (cx, cy, rx, ry, c, line = true) => {
+        const inside = (x, y, a, b) => ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 <= 1;
+        for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++)
+            for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+                if (inside(x, y, rx, ry)) R(x, y, 1, 1, c);
+                else if (line && (inside(x + 1, y, rx, ry) || inside(x - 1, y, rx, ry) || inside(x, y + 1, rx, ry) || inside(x, y - 1, rx, ry))) R(x, y, 1, 1, INK);
+            }
+    };
+    draw({ R, B, D, E });
+    return canvas;
+}
+
+const SPRITES = {
+    rug: [100, 26, ({ E }) => { E(49.5, 12.5, 48, 12, C.lav); E(49.5, 12.5, 38, 9, C.pink, false); E(49.5, 12.5, 26, 6, C.cream, false); }],
+    bed: [70, 46, ({ R, B, E }) => {
+        B(0, 4, 9, 40, C.honey, C.wood); B(64, 18, 6, 26, C.honey, C.wood);
+        B(6, 22, 60, 16, C.cream, C.lav); B(27, 22, 39, 16, C.pink, C.rose);
+        for (let x = 34; x < 64; x += 9) R(x, 24, 2, 9, C.cream);
+        E(18, 20, 9, 5, C.white); E(18, 14, 5, 5, C.honey); E(14, 9, 2, 2, C.honey); E(22, 9, 2, 2, C.honey); R(16, 13, 1, 2, INK); R(20, 13, 1, 2, INK);
+        E(29, 19, 4, 4, C.matcha); R(27, 18, 1, 1, INK); R(31, 18, 1, 1, INK);
+        R(9, 38, 55, 3, INK); R(9, 39, 55, 1, C.wood);
+    }],
+    bookshelf: [36, 60, ({ R, B }) => {
+        B(0, 0, 36, 58, C.honey); R(2, 56, 4, 4, INK); R(30, 56, 4, 4, INK);
+        const books = [C.pink, C.sky, C.lav, C.butter, C.matcha, C.rose];
+        for (let shelf = 0; shelf < 3; shelf++) {
+            const top = 3 + shelf * 18;
+            B(2, top, 32, 16, C.dark);
+            let x = 4;
+            for (let i = 0; i < 7 && x < 31; i++) { const h = 9 + ((i + shelf) % 3) * 2; B(x, top + 15 - h, 5, h, books[(i + shelf * 2) % 6]); x += 4; }
+        }
+    }],
+    desk: [66, 34, ({ R, B }) => {
+        B(4, 6, 6, 28, C.wood, C.dark); B(56, 6, 6, 28, C.wood, C.dark);
+        B(38, 6, 20, 16, C.honey, C.wood); R(46, 13, 4, 2, C.butter);
+        B(0, 0, 66, 8, C.honey, C.wood);
+    }],
+    chair: [20, 32, ({ R, B }) => { B(2, 0, 16, 18, C.matcha, C.leaf); R(6, 4, 8, 8, C.cream); B(0, 17, 20, 6, C.matcha, C.leaf); B(2, 22, 4, 10, C.wood); B(14, 22, 4, 10, C.wood); }],
+    lamp: [14, 18, ({ R, B }) => { B(3, 0, 8, 3, C.butter); B(1, 2, 12, 6, C.butter, C.honey); R(6, 8, 2, 7, INK); B(3, 14, 8, 4, C.rose); }],
+    laptop: [20, 14, ({ R, B }) => { B(2, 0, 16, 11, C.lav); R(4, 2, 12, 7, C.sky); R(5, 3, 4, 1, C.white); R(5, 5, 7, 1, C.white); B(0, 10, 20, 4, C.cream, C.lav); }],
+    notebook: [12, 7, ({ R, B }) => { B(0, 0, 12, 7, C.cream); R(6, 1, 1, 5, INK); R(2, 2, 3, 1, C.rose); R(2, 4, 3, 1, C.plum); R(8, 2, 3, 1, C.plum); R(8, 4, 2, 1, C.rose); }],
+    books: [14, 13, ({ B }) => { B(0, 8, 14, 5, C.matcha); B(2, 4, 11, 5, C.pink); B(1, 0, 10, 5, C.butter); }],
+    wardrobe: [36, 64, ({ R, B }) => {
+        B(0, 0, 36, 60, C.honey); B(2, 6, 16, 50, C.pink, C.rose); B(18, 6, 16, 50, C.pink, C.rose);
+        R(14, 30, 2, 5, C.butter); R(20, 30, 2, 5, C.butter); B(2, 59, 5, 5, C.wood); B(29, 59, 5, 5, C.wood);
+    }],
+    plant: [16, 24, ({ B, E }) => { E(5, 8, 3, 6, C.matcha); E(11, 8, 3, 6, C.leaf); E(8, 5, 3, 5, C.matcha); B(2, 13, 12, 4, C.rose); B(3, 16, 10, 8, C.pink, C.rose); }],
+    clock: [18, 18, ({ R, E }) => { E(8.5, 8.5, 7.5, 7.5, C.cream); R(8, 4, 2, 6, INK); R(9, 8, 5, 2, INK); [[8,2],[8,14],[2,8],[14,8]].forEach(p => R(p[0], p[1], 1, 1, C.rose)); }],
+    posterA: [18, 22, ({ R, B, E }) => { B(0, 0, 18, 22, C.wood); R(2, 2, 14, 18, C.cream); E(8.5, 10, 4, 4, C.pink); R(5, 17, 8, 1, C.plum); }],
+    posterB: [18, 22, ({ R, B }) => { B(0, 0, 18, 22, C.wood); R(2, 2, 14, 18, C.sky); for (let i = 0; i < 6; i++) R(8 - i, 9 + i, 2 + i * 2, 1, C.leaf); R(12, 4, 3, 3, C.butter); }]
+};
+
+function drawWindow(canvas, night, twinkle) {
+    const was = tint; tint = false;
+    sprite(48, 42, ({ R, B }) => {
+        B(0, 0, 48, 40, night ? C.wood : C.honey); R(3, 3, 42, 34, night ? C.night : C.sky);
+        if (night) {
+            R(33, 7, 6, 10, C.butter); R(31, 9, 10, 6, C.butter); R(36, 6, 5, 8, C.night);
+            [[8,8],[16,28],[20,11],[40,27],[10,20],[29,31]].forEach((p, i) => {
+                const big = (i + twinkle) % 3 === 0; R(p[0], p[1], 1, 1, C.white);
+                if (big) { R(p[0] - 1, p[1], 3, 1, C.white); R(p[0], p[1] - 1, 1, 3, C.white); }
+            });
+        } else {
+            R(33, 7, 7, 7, C.butter);
+            [[7,12],[24,24]].forEach(p => { R(p[0], p[1], 14, 4, C.white); R(p[0] + 3, p[1] - 3, 7, 3, C.white); });
+        }
+        R(23, 2, 2, 36, INK); R(2, 19, 44, 2, INK); R(0, 39, 48, 3, INK); R(1, 40, 46, 1, C.cream);
+    }, canvas);
+    tint = was;
+}
+
+/* Wall, baseboard and plank floor */
+function drawBackdrop(canvas, W, H, floorY, night) {
+    const was = tint; tint = false;
+    const p = night ? { a:"#574a86", b:"#4e427a", dot:"#6c5da0", floor:"#6b4a62", line:"#4f3449", grain:"#7d5872", base:"#3a2748" }
+                    : { a:"#fff1dc", b:"#ffe3d1", dot:"#f7b6c8", floor:"#d99a5b", line:"#b8763f", grain:"#e8b075", base:"#b8763f" };
+    sprite(W, H, ({ R, D }) => {
+        R(0, 0, W, floorY, p.a);
+        for (let x = 4; x < W; x += 20) { R(x, 0, 9, floorY, p.b); for (let y = 8; y < floorY - 8; y += 18) { R(x + 14, y, 1, 3, p.dot); R(x + 13, y + 1, 3, 1, p.dot); } }
+        D(0, floorY - 8, W, 4, p.b);
+        R(0, floorY - 4, W, 1, INK); R(0, floorY - 3, W, 3, p.base); R(0, floorY, W, 1, INK);
+        R(0, floorY + 1, W, H - floorY, p.floor);
+        for (let y = floorY + 10, row = 0; y < H; y += 10, row++) {
+            R(0, y, W, 1, p.line);
+            for (let x = (row % 2) * 24; x < W; x += 48) { R(x, y - 9, 1, 9, p.line); R(x + 8, y - 5, 10, 1, p.grain); }
+        }
+        D(0, floorY + 1, W, 3, p.line);
+    }, canvas);
+    tint = was;
+}
+
+function drawGlow(canvas) {
+    sprite(64, 64, ({ R }) => {
+        for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+            const d = Math.hypot(x - 31.5, y - 31.5);
+            if ((d < 14 && (x + y) % 2 === 0) || (d >= 14 && d < 23 && x % 2 === 0 && y % 2 === 0) || (d >= 23 && d < 31 && x % 4 === 0 && y % 4 === 0))
+                R(x, y, 1, 1, "#ffdc80");
+        }
+    }, canvas);
+}
+
+/* ---------- Pippin ---------- */
+function drawBunny(canvas, pose, frame, worn) {
+    const was = tint; tint = false;
+    const fur = "#ffffff", fold = "#eadff2";
+    if (pose === "sleeping") {
+        sprite(48, 52, ({ R, E, B }) => {
+            E(30, 41, 15, 9, fur); E(43, 40, 4, 4, fur);
+            E(22, 27, 4, 9, fur); E(22, 28, 1.5, 6, C.pink, false);
+            E(30, 28, 4, 8, fur); E(30, 29, 1.5, 5, C.pink, false);
+            E(17, 40, 12, 10, fur);
+            R(10, 40, 4, 1, INK); R(20, 40, 4, 1, INK); R(9, 39, 1, 1, INK); R(24, 39, 1, 1, INK); R(16, 43, 2, 1, INK); R(7, 43, 3, 2, C.pink); R(24, 43, 3, 2, C.pink);
+            const zx = 36 + (frame % 2), zy = 14 - (frame % 2) * 2;
+            R(zx, zy, 7, 1, INK); R(zx + 4, zy + 2, 2, 1, INK); R(zx + 2, zy + 4, 2, 1, INK); R(zx, zy + 6, 7, 1, INK); R(zx + 5, zy + 1, 2, 1, INK); R(zx + 1, zy + 5, 2, 1, INK);
+            accessories({ R, E, B }, worn, 17, 40, true);
+        }, canvas);
+        tint = was; return;
+    }
+    sprite(48, 52, ({ R, E, B }) => {
+        /* ears */
+        E(15, 11, 5, 10, fur); E(15, 12, 2, 7, C.pink, false);
+        E(32, 11, 5, 10, fur); E(32, 12, 2, 7, C.pink, false);
+        /* body and feet */
+        E(23.5, 39, 13, 10, fur); E(15, 48, 6, 2.5, fur); E(32, 48, 6, 2.5, fur);
+        /* head */
+        E(23.5, 25, 16, 12, fur);
+        R(11, 33, 26, 1, fold);
+        /* face */
+        const closed = pose === "idle" && frame % 8 === 7;
+        if (pose === "happy" || pose === "excited" || pose === "waving") {
+            [14, 29].forEach(x => { R(x, 25, 1, 1, INK); R(x + 1, 24, 2, 1, INK); R(x + 3, 25, 1, 1, INK); });
+        } else if (closed) { R(14, 25, 4, 1, INK); R(29, 25, 4, 1, INK); }
+        else { [15, 30].forEach(x => { R(x, 23, 3, 4, INK); R(x, 23, 1, 1, C.white); }); }
+        R(10, 28, 4, 2, C.pink); R(33, 28, 4, 2, C.pink);
+        R(23, 27, 2, 1, C.rose); R(21, 29, 1, 1, INK); R(22, 30, 1, 1, INK); R(23, 29, 2, 1, INK); R(25, 30, 1, 1, INK); R(26, 29, 1, 1, INK);
+        /* paws */
+        if (pose === "waving") { E(18, 40, 3, 4, fur); E(40, frame % 2 ? 31 : 28, 3.5, 5, fur); }
+        else if (pose === "excited") { E(6, frame % 2 ? 28 : 31, 3.5, 5, fur); E(41, frame % 2 ? 31 : 28, 3.5, 5, fur);
+            [[3,6],[43,14],[4,42],[44,44]].forEach((p, i) => { if ((i + frame) % 2) { R(p[0] - 2, p[1], 5, 1, "#f2b824"); R(p[0], p[1] - 2, 1, 5, "#f2b824"); } });
+        } else if (pose === "studying") {
+            B(11, 37, 13, 10, C.sky); B(23, 37, 13, 10, C.sky); R(13, 39, 9, 6, C.cream); R(25, 39, 9, 6, C.cream);
+            [40, 42].forEach(y => { R(15, y, 6, 1, C.plum); R(26, y, 6, 1, C.plum); });
+            E(11, 43, 3, 3, fur); E(36, 43, 3, 3, fur);
+        } else { E(19, 41, 3, 4, fur); E(28, 41, 3, 4, fur); }
+        accessories({ R, E, B }, worn, 23.5, 25, false);
+    }, canvas);
+    tint = was;
+}
+
+/* Accessories are placed from the head's centre (hx, hy), so they follow every pose */
+function accessories({ R, E, B }, worn, hx, hy, asleep) {
+    const x = Math.round(hx), y = Math.round(hy);
+    if (worn.includes("flower-crown")) {
+        R(x - 11, y - 10, 22, 2, C.leaf);
+        [[-10,C.pink],[-5,C.butter],[0,C.lav],[5,C.pink],[10,C.sky]].forEach(([dx, c]) => { E(x + dx, y - 10, 2, 2, c); R(x + dx, y - 10, 1, 1, C.white); });
+    }
+    if (worn.includes("bunny-hat")) { B(x - 8, y - 20, 16, 10, C.plum); R(x - 7, y - 13, 14, 2, C.butter); B(x - 12, y - 11, 24, 4, C.plum); }
+    if (worn.includes("pink-bow")) { const bx = x - (asleep ? 7 : 10), by = y - 11; B(bx - 6, by - 3, 6, 8, C.rose); B(bx + 1, by - 3, 6, 8, C.rose); B(bx - 2, by - 1, 5, 4, C.pink); }
+    if (worn.includes("round-glasses") && !asleep) {
+        [x - 12, x + 2].forEach(gx => { R(gx + 1, y - 4, 7, 1, INK); R(gx + 1, y + 3, 7, 1, INK); R(gx, y - 3, 1, 6, INK); R(gx + 8, y - 3, 1, 6, INK); });
+        R(x - 3, y - 1, 5, 1, INK);
+    }
+}
+
+/* ---------- 12x12 UI icons ---------- */
+const ICONS = {
+    home:["............",".....##.....","....#rr#....","...#rrrr#...","..#rrrrrr#..",".#rrrrrrrr#.","##########..","..#cccccc#..","..#cc##cc#..","..#cc##cc#..","..########..","............"],
+    timer:["....####....",".....##.....","...######...","..#cccccc#..",".#cccc#ccc#.",".#cccc#ccc#.",".#cccc###c#.",".#cccccccc#.",".#cccccccc#.","..#cccccc#..","...######...","............"],
+    notebook:["..########..",".##yyyyyy#..","..#yyyyyy#..",".##y####y#..","..#yyyyyy#..",".##y####y#..","..#yyyyyy#..",".##y###yy#..","..#yyyyyy#..",".##yyyyyy#..","..########..","............"],
+    calendar:["...#....#...",".##########.",".#rr#rr#rr#.",".#rrrrrrrr#.",".##########.",".#cccccccc#.",".#c##cc##c#.",".#cccccccc#.",".#c##ccrrc#.",".#cccccccc#.",".##########.","............"],
+    courses:["............",".###....###.",".#gg#..#bb#.",".#ggg##bbb#.",".#ggg##bbb#.",".#ggg##bbb#.",".#ggg##bbb#.",".#ggg##bbb#.","..#gg##bb#..","...######...","............","............"],
+    flashcards:["...########.","...#llllll#.",".########l#.",".#cccccc#l#.",".#cccccc#l#.",".#c####c#l#.",".#cccccc#l#.",".#c##ccc###.",".#cccccc#...",".########...","............","............"],
+    quiz:["...######...","..#yyyyyy#..",".#yy####yy#.",".#y#....#y#.",".##....#yy#.","......#yy#..",".....#yy#...",".....#y#....","............",".....##.....",".....##.....","............"],
+    inventory:["....####....","...#....#...","..########..",".#pppppppp#.",".#pppppppp#.",".##########.",".#ppp##ppp#.",".#ppp##ppp#.",".#pppppppp#.","..########..","............","............"],
+    settings:[".....##.....","..##.##.##..","..########..","...##ll##...",".###l..l###.",".###l..l###.","...##ll##...","..########..","..##.##.##..",".....##.....","............","............"],
+    star:[".....##.....",".....##.....","....#yy#....","....#yy#....","####yyyy####",".#yyyyyyyy#.","..#yyyyyy#..","...#yyyy#...","..#yy##yy#..","..#y#..#y#..","..##....##..","............"],
+    achievements:["..########..","###yyyyyy###","#.#yyyyyy#.#","#.#yyyyyy#.#",".##yyyyyy##.","...#yyyy#...","....#yy#....",".....##.....",".....##.....","...######...","...######...","............"]
+};
+const ICON_COLORS = { "#":INK, r:C.rose, c:C.cream, y:C.butter, g:C.matcha, b:C.sky, l:C.lav, p:C.pink };
+const iconURL = {};
+Object.entries(ICONS).forEach(([name, rows]) => {
+    iconURL[name] = sprite(12, 12, ({ R }) => rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ICON_COLORS[ch]) R(x, y, 1, 1, ICON_COLORS[ch]); }))).toDataURL();
+});
+</script>
+<script>
+/* ===== Pippin interface (runs after the core features) ===== */
+const TABS = ["home","timer","notes","calendar","study","flashcards","quiz","inventory","game","settings"];
+const PREFS_KEY = "pippin-prefs";
+let prefs = { light: "auto", sound: true, lamp: null, visited: false };
+try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") }; } catch (error) {}
+const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (error) {} };
+
+function playSound(name) {
+    if (!prefs.sound) return;
+    try { const audio = new Audio(`assets/sounds/${name}.mp3`); audio.volume = .4; audio.play().catch(() => {}); } catch (error) {}
+}
+
+$$("[data-icon]").forEach(img => { img.src = iconURL[img.dataset.icon]; });
+
+/* ---------- Room layout on the pixel grid ---------- */
+let grid = { W: 320, H: 200, floorY: 124, s: 4 };
+const bunnyButton = getElement("room-bunny-btn");
+const bunnyCanvas = getElement("room-bunny-image");
+let pose = "idle", frame = 0;
+const isNight = () => document.body.dataset.time === "night";
+
+function place(name, x, y, w, h) {
+    const element = $(`[data-item="${name}"]`);
+    if (!element) return;
+    const s = grid.s;
+    Object.assign(element.style, { left: `${x * s}px`, top: `${y * s}px`, width: `${w * s}px`, height: `${h * s}px` });
+}
+
+function layoutRoom() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const tall = vw / vh < 1;
+    let s = tall ? Math.min(vw / 194, vh / 340) : Math.min(vw / 320, vh / 180);
+    s = Math.max(1, Math.floor(s * 4) / 4);
+    const W = Math.ceil(vw / s), H = Math.ceil(vh / s);
+    const floorY = Math.round(H * .62);
+    grid = { W, H, floorY, s };
+
+    const night = isNight();
+    const stage = getElement("stage");
+    stage.style.width = `${W * s}px`; stage.style.height = `${H * s}px`;
+    drawBackdrop(getElement("room-background"), W, H, floorY, night);
+
+    tint = night;
+    $$(".prop canvas[data-sprite]").forEach(canvas => {
+        const [w, h, draw] = SPRITES[canvas.dataset.sprite];
+        const was = tint;
+        if (night && ["lamp","laptop"].includes(canvas.dataset.sprite)) tint = false;
+        sprite(w, h, draw, canvas);
+        tint = was;
+    });
+    tint = false;
+    drawWindow($(".prop.window canvas"), night, Math.floor(frame / 2));
+
+    const dock = Math.ceil((vw < 768 ? 78 : 96) / s);
+    const bunnyBottom = Math.min(floorY + (tall ? 104 : 60), H - dock - 10);
+    const back = floorY + 7, deskTop = back - 34;
+    const put = (name, x, bottom) => { const [w, h] = SPRITES[name]; place(name, x, bottom - h, w, h); };
+    let deskX, o;
+
+    if (tall) {
+        deskX = Math.round((W - 66) / 2);
+        place("window", 8, floorY - 112, 48, 42);
+        put("clock", Math.round(W / 2) - 9, floorY - 80);
+        put("posterA", W - 50, floorY - 82); put("posterB", W - 27, floorY - 90);
+        put("bookshelf", 3, back); put("wardrobe", W - 39, back);
+        put("chair", deskX + 68, floorY + 14);
+        put("bed", 2, Math.min(floorY + 54, bunnyBottom - 40));
+        put("plant", W - 21, Math.min(floorY + 46, bunnyBottom - 30));
+    } else {
+        o = Math.round((W - 320) / 2);
+        deskX = o + 127;
+        place("window", o + 34, floorY - 92, 48, 42);
+        put("clock", o + 151, floorY - 74);
+        put("posterA", o + 204, floorY - 62); put("posterB", o + 227, floorY - 70);
+        put("bed", o + 6, floorY + 24);
+        put("bookshelf", o + 84, back); put("wardrobe", o + 240, back);
+        put("chair", o + 198, floorY + 14); put("plant", o + 290, floorY + 12);
+    }
+    put("desk", deskX, back);
+    put("lamp", deskX + 3, deskTop + 1); put("notebook", deskX + 18, deskTop + 1);
+    put("laptop", deskX + 31, deskTop + 1); put("books", deskX + 51, deskTop + 1);
+    put("rug", Math.round(W / 2) - 50, bunnyBottom + 8);
+
+    const glow = getElement("lamp-glow");
+    Object.assign(glow.style, { left: `${(deskX + 10 - 32) * s}px`, top: `${(deskTop - 10 - 32) * s}px`, width: `${64 * s}px`, height: `${64 * s}px` });
+
+    placeBunny(bunnyBottom);
+}
+
+let lastBunnyBottom = 0;
+function placeBunny(bottom = lastBunnyBottom) {
+    lastBunnyBottom = bottom;
+    const asleep = pose === "sleeping";
+    bunnyButton.classList.toggle("sleeping", asleep);
+    const bed = $('[data-item="bed"]'), s = grid.s;
+    if (asleep) {
+        /* curled up on the blanket */
+        Object.assign(bunnyButton.style, { left: `${parseFloat(bed.style.left) + 18 * s}px`, top: `${parseFloat(bed.style.top) - 20 * s}px`, width: `${48 * s}px`, height: `${52 * s}px` });
+    } else {
+        Object.assign(bunnyButton.style, { left: `${(Math.round(grid.W / 2) - 24) * s}px`, top: `${(bottom - 52) * s}px`, width: `${48 * s}px`, height: `${52 * s}px` });
+    }
+}
+
+function drawPippin() {
+    const worn = data.equippedDecorations;
+    drawBunny(bunnyCanvas, pose, frame, worn);
+    drawBunny(getElement("timer-bunny"), pose, frame, worn);
+}
+
+/* ---------- Pippin's six poses ---------- */
+let poseTimeout = null, speechTimeout = null;
+
+function restingPose() {
+    if (timerRunning) return timerMode === "Long Break" ? "sleeping" : timerMode === "Short Break" ? "idle" : "studying";
+    return isNight() ? "sleeping" : "idle";
+}
+
+function showPose(name) {
+    pose = name;
+    bunnyCanvas.dataset.pose = name;
+    drawPippin();
+    placeBunny();
+}
+
+setBunnyPose = function (name, speech) {
+    if (name === "idle" || !bunnyPoses.includes(name)) name = restingPose();
+    clearTimeout(poseTimeout);
+    showPose(name);
+    if (speech) {
+        setText("bunny-speech", speech); setText("timer-speech", speech);
+        const bubble = getElement("bunny-speech");
+        bubble.classList.remove("quiet");
+        clearTimeout(speechTimeout);
+        speechTimeout = setTimeout(() => bubble.classList.add("quiet"), 3200);
+    }
+    if (["happy","waving","excited"].includes(name)) poseTimeout = setTimeout(() => showPose(restingPose()), name === "excited" ? 5000 : 2600);
+};
+renderAccessories = drawPippin;
+
+const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+setInterval(() => {
+    if (still.matches || document.hidden) return;
+    frame++;
+    drawPippin();
+    if (isNight()) drawWindow($(".prop.window canvas"), true, Math.floor(frame / 2));
+}, 420);
+
+/* ---------- Views ---------- */
+let currentView = "home";
+
+showView = function (name) {
+    if (!TABS.includes(name)) return;
+    const previous = TABS.indexOf(currentView), next = TABS.indexOf(name);
+    const changed = name !== currentView;
+    currentView = name;
+    document.body.dataset.screen = name;
+
+    TABS.forEach(tab => {
+        const view = getElement(`view-${tab}`);
+        if (view) { view.hidden = tab !== name; view.classList.remove("from-right","from-left","wipe","drop"); }
+    });
+    $$(".dock button").forEach(button => {
+        const active = button.dataset.view === name;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-current", active ? "page" : "false");
+        if (active) button.scrollIntoView({ inline: "nearest", block: "nearest" });
+    });
+
+    const render = {
+        home: renderHome, notes: renderNotes, calendar: renderCalendar, study: () => { renderStudyHub(); renderJournal(); },
+        flashcards: showFlashcards, quiz: showQuiz, inventory: renderInventory, game: renderGame, timer: () => { renderTimer(); drawPippin(); }
+    }[name];
+    if (render) render();
+
+    if (!changed) return;
+    playSound("page");
+    if (name === "home") {
+        const stage = getElement("stage");
+        stage.classList.remove("wipe"); void stage.offsetWidth; stage.classList.add("wipe");
+        if (!timerRunning) { setBunnyPose("waving", "Welcome back!"); hop(); }
+        return;
+    }
+    const view = getElement(`view-${name}`);
+    view.scrollTop = 0;
+    view.classList.add({ calendar: "drop", notes: "wipe" }[name] || (next > previous ? "from-right" : "from-left"));
+};
+openFocusModal = () => showView("timer");
+
+function showFlashcards() {
+    renderFlashcardPreview();
+    if (data.lessons.some(lesson => lesson.content?.trim())) startFlashcards();
+    else setHTML("flashcards-content", '<div class="empty-state"><p>No cards yet. Add a lesson with some content.</p><button type="button" data-view="study">Go to Courses</button></div>');
+}
+function showQuiz() {
+    if (parseQuizQuestions(data.lessons).length) startQuiz();
+    else setHTML("quiz-content", '<div class="empty-state"><p>No questions yet. In a lesson, write <b>Q:</b> your question, then <b>A:</b> the answer on the next line.</p><button type="button" data-view="study">Go to Courses</button></div>');
+}
+openLesson = function (lessonId) {
+    const lesson = data.lessons.find(item => item.id === lessonId);
+    if (!lesson) return;
+    showView("quiz"); openQuizForLesson(lesson);
+};
+
+/* ---------- Wardrobe ---------- */
+const wardrobe = [["pink-bow","Bow"],["round-glasses","Glasses"],["flower-crown","Flower crown"],["bunny-hat","Hat"]];
+renderInventory = function () {
+    setHTML("inventory-grid", wardrobe.map(([id, label]) => {
+        const on = data.equippedDecorations.includes(id);
+        const preview = document.createElement("canvas");
+        drawBunny(preview, "idle", 0, [id]);
+        return `<button type="button" data-wear="${id}" aria-pressed="${on}"><img src="${preview.toDataURL()}" alt=""><b>${label}</b><small>${on ? "Wearing ✓" : "Tap to wear"}</small></button>`;
+    }).join(""));
+};
+function wear(id) {
+    let worn = data.equippedDecorations;
+    if (worn.includes(id)) worn = worn.filter(item => item !== id);
+    else {
+        const head = ["flower-crown","bunny-hat"];
+        if (head.includes(id)) worn = worn.filter(item => !head.includes(item));
+        worn = [...worn, id];
+    }
+    data.equippedDecorations = worn;
+    saveData(); renderInventory();
+    setBunnyPose("happy", worn.includes(id) ? "Do I look cute?" : "All tidy!");
+}
+
+/* ---------- Celebrate progress ---------- */
+const coreAddXP = addXP;
+addXP = function (amount, reason) {
+    const before = getCurrentLevel().name;
+    coreAddXP(amount, reason);
+    if (getCurrentLevel().name !== before) { setBunnyPose("excited", "Level up!"); playSound("chime"); }
+};
+const coreAchievements = checkAchievements;
+checkAchievements = function () {
+    const before = data.achievements.length;
+    coreAchievements();
+    if (data.achievements.length > before) setBunnyPose("excited", "New badge!");
+};
+const coreComplete = completeLesson;
+completeLesson = function (id) { coreComplete(id); setBunnyPose("happy", "Checked off!"); playSound("chirp"); };
+const coreFinish = finishTimer;
+finishTimer = function () { if (!timerRunning) return; coreFinish(); playSound("chime"); };
+
+/* ---------- Day and night ---------- */
+function lightNow() {
+    if (prefs.light === "day" || prefs.light === "night") return prefs.light;
+    const hour = new Date().getHours();
+    return hour >= 6 && hour < 18 ? "day" : "night";
+}
+updateRoomMood = function () {
+    const time = lightNow();
+    const changed = document.body.dataset.time !== time;
+    document.body.dataset.time = time;
+    document.body.classList.toggle("lamp-on", prefs.lamp ?? time === "night");
+    setText("time-toggle", time === "day" ? "☀ DAY" : "☾ NIGHT");
+    getElement("light-select").value = prefs.light === "cozy" ? "auto" : prefs.light;
+    if (!changed) return;
+    layoutRoom();
+    showPose(restingPose());
+};
+function setLight(value) { prefs.light = value; prefs.lamp = null; savePrefs(); updateRoomMood(); }
+
+/* ---------- Taps ---------- */
+function hop() { bunnyButton.classList.remove("hop"); void bunnyButton.offsetWidth; bunnyButton.classList.add("hop"); }
+function particles(x, y) {
+    ["♥","★","✦"].forEach((symbol, index) => {
+        const bit = document.createElement("span");
+        bit.className = "particle"; bit.textContent = symbol;
+        bit.style.left = `${x + (index - 1) * 20 - 6}px`; bit.style.top = `${y - 16}px`;
+        document.body.appendChild(bit);
+        setTimeout(() => bit.remove(), 600);
+    });
+}
+const lines = ["You're doing great!","One step at a time.","I believe in you!","Sip some water, okay?","Hehe, that tickles!"];
+let lineIndex = 0;
+
+document.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.closest("#stage, .dock, .hud")) {
+        const box = button.getBoundingClientRect();
+        particles(event.clientX || box.x + box.width / 2, event.clientY || box.y + box.height / 2);
+    }
+    playSound("click");
+    if (button.id === "room-bunny-btn") { setBunnyPose("happy", lines[lineIndex++ % lines.length]); hop(); playSound("chirp"); }
+    const other = isNight() ? "day" : "night";
+    if (button.id === "time-toggle" || button.dataset.poke === "window") setLight(other);
+    if (button.dataset.poke === "lamp") { prefs.lamp = !document.body.classList.contains("lamp-on"); savePrefs(); updateRoomMood(); }
+    if (button.dataset.wear) wear(button.dataset.wear);
+    if (button.hasAttribute("data-close") || button.id === "quiz-close-btn" || button.id === "quiz-close-empty") showView("home");
+});
+
+getElement("light-select").addEventListener("change", event => setLight(event.target.value));
+getElement("sound-toggle").checked = prefs.sound;
+getElement("sound-toggle").addEventListener("change", event => { prefs.sound = event.target.checked; savePrefs(); });
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !$(".modal.active") && currentView !== "home") showView("home");
+});
+let swipeStart = null;
+document.addEventListener("pointerdown", event => { if (event.target.closest(".handle")) swipeStart = event.clientY; });
+document.addEventListener("pointerup", event => {
+    if (swipeStart !== null && event.clientY - swipeStart > 50) showView("home");
+    swipeStart = null;
+});
+window.addEventListener("resize", layoutRoom);
+
+/* ---------- Start ---------- */
+drawGlow(getElement("lamp-glow"));
+initializePippin();
+updateRoomMood();
+setInterval(updateRoomMood, 60000);
+if (!timerRunning && !isNight()) setBunnyPose("waving", "Hi! Welcome home!");
+</script>
 </body>
 </html>

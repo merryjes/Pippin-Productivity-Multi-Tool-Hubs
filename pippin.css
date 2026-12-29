@@ -1595,3 +1595,218 @@ body[data-lamp="off"] #lamp-glow {
     min-height: 300px;
   }
 }
+
+
+/* Pippin subject library */
+#pippin-subject-manager {
+  padding: 20px;
+  color: var(--ink, #4a3228);
+}
+
+.subject-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.subject-kicker,
+.subject-summary,
+.subject-card-bottom,
+.subject-number {
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.subject-heading h2 {
+  margin: 9px 0 5px;
+  font-size: clamp(22px, 4vw, 32px);
+}
+
+.subject-heading p {
+  margin: 0;
+  opacity: .7;
+}
+
+.subject-primary {
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 2px solid var(--border, #4a3228);
+  border-radius: 0;
+  background: var(--accent, #e9c7a8);
+  color: var(--ink, #4a3228);
+  box-shadow: 3px 3px 0 var(--ink, #4a3228);
+  cursor: pointer;
+  font: inherit;
+}
+
+.subject-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 2px solid var(--border, #4a3228);
+  background: var(--surface, #fff5e8);
+}
+
+.subject-search input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.subject-summary {
+  display: flex;
+  gap: 22px;
+  margin: 18px 0;
+  opacity: .7;
+}
+
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+
+.subject-card {
+  min-width: 0;
+  padding: 18px;
+  border: 2px solid var(--border, #4a3228);
+  background: var(--surface, #fff5e8);
+  box-shadow: 4px 4px 0 var(--ink, #4a3228);
+}
+
+.subject-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.subject-number {
+  opacity: .6;
+}
+
+.subject-book {
+  font-size: 25px;
+}
+
+.subject-card h3 {
+  margin: 18px 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.subject-card p {
+  min-height: 48px;
+  line-height: 1.6;
+  opacity: .75;
+  overflow-wrap: anywhere;
+}
+
+.subject-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.subject-card-bottom div {
+  display: flex;
+  gap: 6px;
+}
+
+.subject-card-bottom button,
+.subject-form-actions button {
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid var(--border, #4a3228);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+}
+
+.subject-empty {
+  grid-column: 1 / -1;
+  padding: 40px 12px;
+  text-align: center;
+}
+
+.subject-dialog {
+  width: min(440px, calc(100% - 28px));
+  padding: 24px;
+  border: 3px solid var(--border, #4a3228);
+  border-radius: 0;
+  background: var(--surface, #fff5e8);
+  color: var(--ink, #4a3228);
+  box-shadow: 6px 6px 0 var(--ink, #4a3228);
+}
+
+.subject-dialog::backdrop {
+  background: rgba(30, 20, 25, .55);
+}
+
+.subject-form {
+  display: grid;
+  gap: 16px;
+}
+
+.subject-form h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.subject-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.subject-form input,
+.subject-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px;
+  border: 2px solid var(--border, #4a3228);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.subject-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.subject-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  #pippin-subject-manager {
+    padding: 12px;
+  }
+
+  .subject-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .subject-heading .subject-primary {
+    width: 100%;
+  }
+}

@@ -161,3 +161,49 @@ body:not([data-screen="home"]) #mini { display:none; }
   }
 }
 
+
+
+/* Responsive polish: small-screen layout safeguards. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+canvas,
+video,
+svg {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  #app {
+    width: 100%;
+    min-width: 0;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+
+  :where(h1, h2, h3, p, label, span) {
+    overflow-wrap: anywhere;
+  }
+}

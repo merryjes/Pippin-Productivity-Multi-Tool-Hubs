@@ -125,3 +125,43 @@ export const timer = {
     paint();
   }
 };
+
+// Pippin timer session persistence
+const TIMER_HISTORY_KEY = "pippin-timer-history";
+
+export function getTimerHistory() {
+  try {
+    const history = JSON.parse(localStorage.getItem(TIMER_HISTORY_KEY) || "[]");
+    return Array.isArray(history) ? history : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveTimerSession(session) {
+  if (!session || typeof session !== "object") return [];
+
+  const history = getTimerHistory();
+  const entry = {
+    id: globalThis.crypto?.randomUUID?.() || String(Date.now()),
+    date: new Date().toISOString(),
+    ...session
+  };
+
+  history.unshift(entry);
+  const updated = history.slice(0, 100);
+
+  try {
+    localStorage.setItem(TIMER_HISTORY_KEY, JSON.stringify(updated));
+  } catch (error) {
+    console.warn("Could not save timer history:", error);
+  }
+
+  return updated;
+}
+
+export function clearTimerHistory() {
+  localStorage.removeItem(TIMER_HISTORY_KEY);
+  return [];
+}
+

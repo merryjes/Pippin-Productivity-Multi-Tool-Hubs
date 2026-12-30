@@ -1,23 +1,38 @@
-# Pippin — Cozy Pixel Study Desktop
+# Pippin: Cozy Pixel Study Companion
 
-Pippin is a cozy pixel-art study and productivity workspace built with HTML, CSS, and JavaScript. Designed around an interactive 8-bit bedroom, it brings study tools, personal organization, and a little bunny companion together in one desktop experience.
+**Overview**
+Pippin is a web-based study and productivity app set in an 8-bit bedroom, with a bunny companion named Pippin. It puts focus, planning and review tools in one place and uses rewards to encourage study habits.
 
-## Features
+**What it can do**
 
-- **Interactive Study Room** — A pixel-art bedroom with clickable furniture and objects that lead to different tools.
-- **Pomodoro Focus Timer** — Dedicated focus sessions to help organize study time.
-- **Notes** — Create and manage personal study notes.
-- **Calendar** — Organize schedules, events, and reminders.
-- **Courses & Lessons** — Manage subjects, lessons, and learning materials.
-- **Flashcards** — Review lesson content through question-and-answer cards.
-- **Quiz** — Practice knowledge with multiple-choice questions.
-- **Knowledge Journal** — Record reflections and learning progress.
-- **Inventory & Customization** — Explore available items and customize the companion.
-- **Day & Night Mode** — Switch the room's atmosphere between warm daytime and cozy nighttime.
-- **Bunny Companion** — An interactive pixel-art companion with different expressions, poses, and accessories.
+| Feature | What the user can do |
+|---|---|
+| Focus Timer | Use 25-minute focus, 5 or 15-minute break, or custom timers |
+| Notes | Write, search, pin, review and delete notes |
+| Calendar | Add and manage events by date |
+| Courses | Organize subjects and lessons, and write journal reflections |
+| Flashcards | Study by multiple choice or identification |
+| Quiz | Answer multiple choice, true/false and identification, then review results |
+| Rewards | Earn XP, levels and badges |
+| Outfits | Dress Pippin with a bow, glasses, flower crown or hat |
+| Settings | Control sound, lighting, timer alerts and save transfer |
 
-## Design
+**Design**
+- **Style:** retro 8-bit art with pastel colors, dark outlines and pixel fonts
+- **Room:** furniture works as shortcuts, such as the clock for the timer and the laptop for notes
+- **Day and Night:** switches automatically or manually
+- **Companion:** six expressions (idle, waving, happy, studying, excited and sleeping)
+- **Usability:** a bottom navigation bar, a "Back to Room" button and layouts for desktop and phone
 
-Pippin uses a retro 8-bit visual style with pastel colors, crisp pixel artwork, stepped animations, and a cozy bedroom atmosphere. Its interface is designed to keep the study room as the central workspace while presenting each productivity tool inside a consistent interface.
+**How it is used**
+1. Open the app and Pippin waves hello.
+2. Add a subject and lessons with questions.
+3. Start a focus session while Pippin studies with you.
+4. Review with flashcards, then take a quiz.
+5. Check the answers and explanations.
+6. Earn XP, unlock badges and dress up Pippin.
 
-The project is actively being developed, with continued improvements to its features, interactions, responsiveness, and overall user experience.
+**Technology**
+Pippin is built with HTML, CSS and JavaScript, with the art drawn in code. Data is saved in the browser's local storage, so there are no accounts and nothing syncs between devices. It runs through a web server such as Live Server, and the pixel fonts need internet.
+
+If this is for a school report or presentation, I can turn it into a document or slides 🐰

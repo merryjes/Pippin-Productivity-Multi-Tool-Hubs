@@ -137,3 +137,27 @@ input[type=radio] { width:26px; min-height:26px; flex:none; }
 }
 body:not([data-screen="home"]) #mini { display:none; }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; } }
+
+/* Accessibility polish: keyboard focus, touch targets, reduced motion. */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent, #c58b78);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  :where(button, input, select, textarea) {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

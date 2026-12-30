@@ -32,7 +32,6 @@ Pippin is a web-based study and productivity app set in an 8-bit bedroom, with a
 5. Check the answers and explanations.
 6. Earn XP, unlock badges and dress up Pippin.
 
-**Technology**
-Pippin is built with HTML, CSS and JavaScript, with the art drawn in code. Data is saved in the browser's local storage, so there are no accounts and nothing syncs between devices. It runs through a web server such as Live Server, and the pixel fonts need internet.
 
-If this is for a school report or presentation, I can turn it into a document or slides 🐰
+
+
